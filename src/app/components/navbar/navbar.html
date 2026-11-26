@@ -1,0 +1,146 @@
+<header class="navbar-wrapper">
+  <div class="nav-container">
+    <!-- Brand Link to /dashboard -->
+    <a routerLink="/dashboard" class="brand-group" (click)="closeMobileMenu()">
+      <div class="brand-logo">
+        <app-icon name="football" [size]="20"></app-icon>
+      </div>
+      <div>
+        <div class="brand-title">Je gère</div>
+        <div class="brand-subtitle">Robot de Paris & IA Statistique</div>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation Links (Angular Router) -->
+    <nav class="nav-links desktop-only">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <app-icon name="dashboard" [size]="15"></app-icon>
+        <span>Tableau de Bord</span>
+      </a>
+
+      <a routerLink="/matches" routerLinkActive="active" class="nav-item">
+        <app-icon name="football" [size]="15"></app-icon>
+        <span>Matchs & Pronos</span>
+      </a>
+
+      <a routerLink="/simulator" routerLinkActive="active" class="nav-item">
+        <app-icon name="target" [size]="15"></app-icon>
+        <span>Simulateur What-If</span>
+      </a>
+
+      <a routerLink="/value-bets" routerLinkActive="active" class="nav-item">
+        <app-icon name="diamond" [size]="15"></app-icon>
+        <span>Scanner Value Bets</span>
+        <span class="pill-indicator">+EV</span>
+      </a>
+
+      <a routerLink="/settings" routerLinkActive="active" class="nav-item">
+        <app-icon name="settings" [size]="15"></app-icon>
+        <span>Paramètres</span>
+      </a>
+
+      <a routerLink="/bankroll" routerLinkActive="active" class="nav-item">
+        <app-icon name="wallet" [size]="15"></app-icon>
+        <span>Bankroll</span>
+      </a>
+    </nav>
+
+    <!-- Right status & FCFA conversion -->
+    <div class="right-status desktop-only">
+      <!-- Dynamic Engine Indicator -->
+      @if (dataService.isPythonOnline()) {
+        <div class="engine-badge" title="Serveur Python FastAPI connecté">
+          <span class="indicator-dot online pulse-dot"></span>
+          <span class="engine-name">Python Engine</span>
+        </div>
+      } @else {
+        <div class="engine-badge" title="Moteur Angular Client local">
+          <span class="indicator-dot client"></span>
+          <span class="engine-name">Angular Local</span>
+        </div>
+      }
+
+      <!-- Bankroll Quick View with FCFA Primary -->
+      <a routerLink="/bankroll" class="quick-bankroll" title="Voir Bankroll">
+        <div class="bankroll-info">
+          <span class="bankroll-label">Bankroll:</span>
+          <span class="bankroll-val" [class.val-green]="bankrollService.stats().total_profit_fcfa > 0" [class.val-red]="bankrollService.stats().total_profit_fcfa < 0">
+            {{ bankrollService.stats().current_capital_fcfa | number }} FCFA
+          </span>
+        </div>
+        <span class="bankroll-fcfa font-mono">
+          ≈ {{ bankrollService.stats().current_capital_eur | number:'1.2-2' }} €
+        </span>
+      </a>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-toggle-btn mobile-only" (click)="toggleMobileMenu()" aria-label="Menu">
+      @if (mobileMenuOpen()) {
+        <app-icon name="x" [size]="20"></app-icon>
+      } @else {
+        <app-icon name="list" [size]="20"></app-icon>
+      }
+    </button>
+  </div>
+
+  <!-- Mobile Dropdown Drawer -->
+  @if (mobileMenuOpen()) {
+    <div class="mobile-nav-drawer mobile-only">
+      <div class="mobile-status-bar">
+        @if (dataService.isPythonOnline()) {
+          <div class="engine-badge">
+            <span class="indicator-dot online pulse-dot"></span>
+            <span>Python Engine Connecté</span>
+          </div>
+        } @else {
+          <div class="engine-badge">
+            <span class="indicator-dot client"></span>
+            <span>Angular Local Engine</span>
+          </div>
+        }
+
+        <a routerLink="/bankroll" (click)="closeMobileMenu()" class="mobile-bankroll-block" style="text-decoration: none; cursor: pointer;">
+          <span class="lbl">Capital & Paris :</span>
+          <strong [class.val-green]="bankrollService.stats().total_profit_fcfa > 0" [class.val-red]="bankrollService.stats().total_profit_fcfa < 0">
+            {{ bankrollService.stats().current_capital_fcfa | number }} FCFA
+          </strong>
+          <span class="fcfa-sub font-mono">≈ {{ bankrollService.stats().current_capital_eur | number:'1.2-2' }} € →</span>
+        </a>
+      </div>
+
+      <nav class="mobile-nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-item">
+          <app-icon name="dashboard" [size]="18"></app-icon>
+          <span>Tableau de Bord</span>
+        </a>
+
+        <a routerLink="/bankroll" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-item">
+          <app-icon name="wallet" [size]="18"></app-icon>
+          <span>Gestion Bankroll & Paris</span>
+          <span class="pill-indicator font-mono ms-auto">{{ bankrollService.stats().current_capital_fcfa | number }} F</span>
+        </a>
+
+        <a routerLink="/matches" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-item">
+          <app-icon name="football" [size]="18"></app-icon>
+          <span>Matchs & Pronostics</span>
+        </a>
+
+        <a routerLink="/simulator" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-item">
+          <app-icon name="target" [size]="18"></app-icon>
+          <span>Simulateur What-If</span>
+        </a>
+
+        <a routerLink="/value-bets" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-item">
+          <app-icon name="diamond" [size]="18"></app-icon>
+          <span>Scanner Value Bets (+EV)</span>
+        </a>
+
+        <a routerLink="/settings" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-item">
+          <app-icon name="settings" [size]="18"></app-icon>
+          <span>Paramètres & APIs</span>
+        </a>
+      </nav>
+    </div>
+  }
+</header>

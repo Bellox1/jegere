@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="fifaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd54f"/>
+      <stop offset="100%" stop-color="#ffb300"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0a121a" stroke="#ffd54f" stroke-width="2.5"/>
+  <!-- Globe Grid -->
+  <circle cx="60" cy="60" r="38" fill="#102a43" stroke="#ffd54f" stroke-width="3"/>
+  <ellipse cx="60" cy="60" rx="18" ry="38" fill="none" stroke="#627d98" stroke-width="2"/>
+  <line x1="22" y1="60" x2="98" y2="60" stroke="#627d98" stroke-width="2"/>
+  <!-- Golden Laurels -->
+  <path d="M36 78 C28 66, 28 46, 40 34" stroke="url(#fifaGold)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M84 78 C92 66, 92 46, 80 34" stroke="url(#fifaGold)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- Center Soccer Ball -->
+  <circle cx="60" cy="60" r="14" fill="#ffffff" stroke="#102a43" stroke-width="2.5"/>
+  <polygon points="60,53 64,57 62,63 58,63 56,57" fill="#102a43"/>
+</svg>

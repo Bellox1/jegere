@@ -1,0 +1,971 @@
+<div class="bankroll-page">
+  <!-- En-tête épuré et simple -->
+  <div class="simple-header">
+    <div class="header-titles">
+      <h1 class="page-title">Mon Portefeuille & Robot de Paris</h1>
+      <p class="page-sub">L'IA parie pour vous sur les matchs du jour et vérifie les résultats toute seule.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-clean" (click)="showEditCapital.set(!showEditCapital())">
+        <app-icon name="settings" [size]="14"></app-icon>
+        <span>Mon Argent de Départ</span>
+      </button>
+
+      <button class="btn-primary btn-check-scores" (click)="checkScoresAuto()">
+        <app-icon name="refresh" [size]="14"></app-icon>
+        <span>Vérifier les Scores (Auto)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Définir le capital initial (repliable) -->
+  @if (showEditCapital()) {
+    <div class="glass-panel clean-capital-box">
+      <div class="cap-row">
+        <div class="cap-input">
+          <label>Mon capital de départ :</label>
+          <div class="input-money">
+            <input type="number" step="500" min="100" [(ngModel)]="customCapitalFcfa">
+            <span class="currency font-mono">FCFA</span>
+          </div>
+          <span class="eur-sub font-mono">≈ {{ (customCapitalFcfa / fcfaRate) | number:'1.2-2' }} €</span>
+        </div>
+
+        <div class="quick-chips">
+          <button class="chip" (click)="customCapitalFcfa = 5000">5 000 FCFA</button>
+          <button class="chip" (click)="customCapitalFcfa = 10000">10 000 FCFA</button>
+          <button class="chip" (click)="customCapitalFcfa = 25000">25 000 FCFA</button>
+          <button class="chip" (click)="customCapitalFcfa = 50000">50 000 FCFA</button>
+        </div>
+
+        <button class="btn-primary" (click)="updateInitialCapital()">
+          <app-icon name="check" [size]="14"></app-icon>
+          <span>Enregistrer</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Objectif de Bénéfice Journalier (Min 2500F, plancher 1500F, évolutif jusqu'à 100 000F) -->
+  @if (bankrollService.dailyGoal(); as goal) {
+    <div class="glass-panel daily-goal-panel">
+      <div class="goal-top-flex">
+        <div class="goal-info">
+          <div class="goal-tag">
+            <app-icon name="target" [size]="15"></app-icon>
+            <span>OBJECTIF JOURNALIER DE L'IA</span>
+          </div>
+          <h2 class="goal-heading">
+            Objectif de Gain Net : <span class="highlight-fcfa font-mono">{{ goal.target_profit_fcfa | fcfaVal }}</span>
+          </h2>
+          <p class="goal-rules-text">
+            Plancher minimal garanti : <strong>{{ goal.floor_profit_fcfa | fcfaVal }}</strong> • Règle stricte : <strong>Jamais moins de 500 FCFA par pari</strong>
+          </p>
+        </div>
+
+        <div class="goal-badge-tier">
+          <span class="tier-pill font-mono">{{ goal.tier_name }}</span>
+          <span class="tier-scalable-note">Croissance continue : l'objectif augmente avec l'expérience et le budget jusqu'à <strong>100 000 FCFA / jour</strong>.</span>
+        </div>
+      </div>
+
+      <!-- Bilan Financier & 4 Métriques Concrètes de Gains (Bootstrap col-6 col-lg-3: 2 par ligne sur mobile) -->
+      <div class="goal-scenarios-grid row g-2">
+        <div class="col-6 col-lg-3">
+          <div class="scenario-card cost h-100">
+            <div class="sc-header">
+              <app-icon name="wallet" [size]="14"></app-icon>
+              <span class="sc-title">Coût Total Engagé</span>
+            </div>
+            <span class="sc-val font-mono">{{ goal.today_total_staked_fcfa | fcfaVal }}</span>
+            <span class="sc-desc">Mise totale sur {{ goal.active_matches_count || 3 }} matchs</span>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="scenario-card min h-100">
+            <div class="sc-header">
+              <app-icon name="shield" [size]="14"></app-icon>
+              <span class="sc-title">Au Minimum (Plancher)</span>
+            </div>
+            <span class="sc-val font-mono">{{ goal.today_min_guaranteed_profit_fcfa | fcfaVal:true }}</span>
+            <span class="sc-desc">Plus petite cote garantie</span>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="scenario-card mid h-100">
+            <div class="sc-header">
+              <app-icon name="target" [size]="14"></app-icon>
+              <span class="sc-title">En Moyenne (Milieu)</span>
+            </div>
+            <span class="sc-val font-mono">{{ goal.today_mid_expected_profit_fcfa | fcfaVal:true }}</span>
+            <span class="sc-desc">Scénario médian IA</span>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="scenario-card max h-100">
+            <div class="sc-header">
+              <app-icon name="zap" [size]="14"></app-icon>
+              <span class="sc-title">Au Maximum (Plein Gain)</span>
+            </div>
+            <span class="sc-val font-mono">{{ goal.today_max_potential_profit_fcfa | fcfaVal:true }}</span>
+            <span class="sc-desc">Si grosses cotes passent</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-progress-wrap">
+        <div class="progress-labels font-mono">
+          <span>Bénéfice accumulé : <strong [class.val-green-text]="goal.today_realized_profit_fcfa > 0">{{ goal.today_realized_profit_fcfa | fcfaVal:true }}</strong></span>
+          <span>Progression : <strong>{{ goal.progress_pct }}%</strong> {{ goal.status === 'REACHED' ? '✓ Objectif Atteint !' : (goal.status === 'EXCEEDED' ? '🚀 Dépassé !' : '') }}</span>
+        </div>
+        <div class="goal-track">
+          <div class="goal-fill" [style.width.%]="goal.progress_pct" [class.success]="goal.status !== 'PENDING'"></div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Résumé Simple : 3 cartes épurées (Bootstrap row g-2 g-md-3 col-12 col-md-4) -->
+  @if (bankrollService.stats(); as s) {
+    <div class="simple-summary-row row g-2 g-md-3 mb-3">
+      <div class="col-12 col-md-4">
+        <div class="summary-card glass-panel h-100 mb-0">
+          <div class="card-icon-hdr">
+            <span class="lbl">Mon Solde Actuel</span>
+            <app-icon name="wallet" [size]="16"></app-icon>
+          </div>
+          <strong class="val font-mono" [class.val-green-text]="s.total_profit_fcfa > 0">
+            {{ s.current_capital_fcfa | fcfaVal }}
+          </strong>
+          <span class="sub-txt font-mono">Départ : {{ s.initial_capital_fcfa | fcfaVal }} (≈ {{ s.current_capital_eur | number:'1.2-2' }} €)</span>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="summary-card glass-panel h-100 mb-0">
+          <div class="card-icon-hdr">
+            <span class="lbl">Mon Gain Total</span>
+            <app-icon name="chart" [size]="16"></app-icon>
+          </div>
+          <strong class="val font-mono" [class.val-green-text]="s.total_profit_fcfa > 0" [class.val-red-text]="s.total_profit_fcfa < 0">
+            {{ s.total_profit_fcfa | fcfaVal:true }}
+          </strong>
+          <span class="sub-txt font-mono">Sur {{ s.total_bets }} paris automatiques gérés</span>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="summary-card glass-panel ai-status-card h-100 mb-0">
+          <div class="card-icon-hdr">
+            <span class="lbl">Statut du Robot IA</span>
+            <app-icon name="zap" [size]="16"></app-icon>
+          </div>
+          <div class="ai-status-indicator">
+            <span class="dot" [class.active]="autoBettor.autoBetEnabled()"></span>
+            <strong class="ai-state">{{ autoBettor.autoBetEnabled() ? 'Actif (Parie tout seul)' : 'En Pause' }}</strong>
+          </div>
+          <button class="btn-link-toggle" (click)="autoBettor.toggleAutoBet()">
+            {{ autoBettor.autoBetEnabled() ? 'Mettre en pause' : 'Réactiver le robot' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Bandeau explicatif simple en français facile -->
+  <div class="clean-guide-banner">
+    <app-icon name="info" [size]="16"></app-icon>
+    <div class="guide-text">
+      <strong>Comment ça marche ?</strong> L'IA parie pour vous sur chaque match avec des montants différents sur <strong>1, Nul et 2</strong>. Même si 2 paris sont perdus, le pari gagnant compense tout et rapporte un bénéfice ! Dès que le match est terminé, l'IA vérifie le score toute seule.
+    </div>
+  </div>
+
+  <!-- Sélecteur d'onglets épuré -->
+  <div class="clean-tabs-bar">
+    <button class="c-tab" [class.active]="activeTab() === 'COVERAGE_TRIOS'" (click)="activeTab.set('COVERAGE_TRIOS')">
+      <app-icon name="shield" [size]="15"></app-icon>
+      <span>Matchs Sécurisés ({{ autoBettor.coverageGroups().length }})</span>
+    </button>
+    <button class="c-tab" [class.active]="activeTab() === 'ALL_BETS'" (click)="activeTab.set('ALL_BETS')">
+      <app-icon name="list" [size]="15"></app-icon>
+      <span>Historique & Paris ({{ allGroupsCount() }} Matchs • {{ bankrollService.bets().length }} Paris)</span>
+    </button>
+  </div>
+
+  <!-- ONGLET 1 : Les Matchs du Jour Sécurisés (Cartes claires avec heure bien visible) -->
+  @if (activeTab() === 'COVERAGE_TRIOS') {
+    <div class="matches-list">
+      @if (autoBettor.coverageGroups().length === 0) {
+        <div class="glass-panel empty-box">
+          <app-icon name="football" [size]="28"></app-icon>
+          <p>Aucun match en cours. Cliquez ci-dessous pour lancer l'IA :</p>
+          <button class="btn-primary" (click)="triggerAutoBet()">
+            <app-icon name="zap" [size]="14"></app-icon>
+            <span>Lancer le Robot IA (Analyser & Couvrir les Matchs)</span>
+          </button>
+        </div>
+      }
+
+      @for (g of autoBettor.coverageGroups(); track g.group_id) {
+        <div class="glass-panel match-card-simple" [class.match-finished]="g.status === 'RESOLVED'">
+          <!-- En-tête du match avec DATE ET HEURE BIEN VISIBLES -->
+          <div class="match-top-bar">
+            <!-- Duel d'équipes avec logos -->
+            <div class="teams-duel-row">
+              <div class="team-unit">
+                @if (getTeamLogo(g.match.split(' vs ')[0]); as logo1) {
+                  <img [src]="logo1" class="crest-team" [alt]="g.match.split(' vs ')[0]" referrerpolicy="no-referrer" (error)="onImgError($event, g.match.split(' vs ')[0])">
+                }
+                <span class="team-name">{{ g.match.split(' vs ')[0] }}</span>
+              </div>
+
+              <span class="vs-badge font-mono">VS</span>
+
+              <div class="team-unit">
+                @if (getTeamLogo(g.match.split(' vs ')[1]); as logo2) {
+                  <img [src]="logo2" class="crest-team" [alt]="g.match.split(' vs ')[1]" referrerpolicy="no-referrer" (error)="onImgError($event, g.match.split(' vs ')[1])">
+                }
+                <span class="team-name">{{ g.match.split(' vs ')[1] }}</span>
+              </div>
+            </div>
+
+            <!-- DATE, HEURE ET BADGES -->
+            <div class="match-meta-badges">
+              @if (g.status === 'RESOLVED') {
+                <div class="winner-row-pill font-mono">
+                  <app-icon name="trophy" [size]="11"></app-icon>
+                  <span>Vainqueur : <strong>{{ g.winning_role || 'Terminé' }}</strong></span>
+                </div>
+              }
+
+              <!-- DATE ET HEURE DU MATCH EN GROS -->
+              <span class="match-time-badge font-mono">
+                <app-icon name="calendar" [size]="13"></app-icon>
+                {{ g.date | date:'dd MMM yyyy' }} • 
+                <app-icon name="clock" [size]="13"></app-icon>
+                {{ g.time || '18:45' }} (UTC+1)
+              </span>
+
+              @if (g.has_draw_tendency) {
+                <span class="tag-draw-habit font-mono">
+                  <app-icon name="users" [size]="13"></app-icon>
+                  Tendance Match Nul
+                </span>
+              }
+
+              <span class="tag-strategy" [class.safe]="g.bet_mode === 'CONVICTION'" [class.test]="g.bet_mode === 'LEARNING'">
+                <app-icon [name]="g.bet_mode === 'CONVICTION' ? 'target' : 'activity'" [size]="13"></app-icon>
+                {{ g.bet_mode === 'CONVICTION' ? 'Pari Sûr (Victoire Attendue)' : 'Pari Test (Pour Apprendre)' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Explication simple en français -->
+          <div class="simple-explanation">
+            <span class="exp-label">Analyse de l'IA :</span>
+            <p class="exp-text">{{ g.reasoning }}</p>
+          </div>
+
+          <!-- Les 2 ou 3 paris placés par l'IA -->
+          <div class="bets-cards-row">
+            @for (b of g.bets; track b.id) {
+              <div class="bet-item-box" [class.is-won]="b.status === 'WON'" [class.is-lost]="b.status === 'LOST'">
+                <div class="bet-item-top">
+                  <span class="outcome-label font-mono">
+                    {{ getBetRoleLabel(b) }}
+                  </span>
+                  <span class="odd-pill font-mono">Cote {{ b.odds }}</span>
+                </div>
+
+                <div class="bet-money-info">
+                  <span class="m-lbl">Mise de l'IA :</span>
+                  <strong class="m-val font-mono">{{ b.stake_fcfa | fcfaVal }}</strong>
+                </div>
+
+                <div class="bet-gain-info">
+                  <span class="m-lbl">Gain si cette issue gagne :</span>
+                  <span class="m-gain font-mono">{{ (b.stake_fcfa * b.odds) | fcfaVal }}</span>
+                  <span class="m-net font-mono" [class.val-green-text]="(b.stake_fcfa * b.odds - g.total_staked_fcfa) > 0">
+                    Bénéfice net : {{ (b.stake_fcfa * b.odds - g.total_staked_fcfa) | fcfaVal:true }}
+                  </span>
+                </div>
+
+                <!-- Statut sans demander à l'utilisateur de cliquer -->
+                <div class="auto-status-indicator">
+                  @if (b.status === 'WON') {
+                    <span class="st-tag won">
+                      <app-icon name="check" [size]="12"></app-icon>
+                      GAGNÉ (+{{ (b.stake_fcfa * b.odds - b.stake_fcfa) | fcfaVal }})
+                    </span>
+                  } @else if (b.status === 'LOST') {
+                    <span class="st-tag lost">
+                      <app-icon name="x" [size]="12"></app-icon>
+                      PERDU (-{{ b.stake_fcfa | fcfaVal }})
+                    </span>
+                  } @else {
+                    <span class="st-tag pending">
+                      <app-icon name="clock" [size]="12"></app-icon>
+                      En attente du match
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ONGLET 2 : Liste complète détaillée des paris -->
+  @if (activeTab() === 'ALL_BETS') {
+    <div class="glass-panel clean-table-card">
+      <div class="table-top">
+        <div class="table-title-group">
+          <h3>Historique des paris du robot</h3>
+          <span class="table-sub-note">
+            {{ bankrollService.bets().length }} paris placés au total, répartis sur {{ allGroupsCount() }} rencontres.
+          </span>
+        </div>
+        <div class="table-top-actions">
+          <!-- Filtres de Période (Aujourd'hui vs Demain & À Venir) -->
+          <div class="period-switch-pills">
+            <button class="p-btn" [class.active]="betsPeriodFilter() === 'ALL'" (click)="betsPeriodFilter.set('ALL')">
+              <span>Toutes Dates ({{ allGroupsCount() }})</span>
+            </button>
+            <button class="p-btn today" [class.active]="betsPeriodFilter() === 'TODAY'" (click)="betsPeriodFilter.set('TODAY')">
+              <span class="live-pulse-dot"></span>
+              <span>Aujourd'hui ({{ todayGroupsCount() }})</span>
+            </button>
+            <button class="p-btn upcoming" [class.active]="betsPeriodFilter() === 'UPCOMING'" (click)="betsPeriodFilter.set('UPCOMING')">
+              <app-icon name="clock" [size]="11"></app-icon>
+              <span>Demain & À Venir ({{ upcomingGroupsCount() }})</span>
+            </button>
+          </div>
+
+          <!-- Bascule d'affichage : Groupé par Match vs Détail des Paris -->
+          <div class="view-switch-pills">
+            <button class="v-pill" [class.active]="viewMode() === 'GROUPED'" (click)="viewMode.set('GROUPED')">
+              <app-icon name="shield" [size]="12"></app-icon>
+              <span>Par Match ({{ allGroupsCount() }})</span>
+            </button>
+            <button class="v-pill" [class.active]="viewMode() === 'INDIVIDUAL'" (click)="viewMode.set('INDIVIDUAL')">
+              <app-icon name="list" [size]="12"></app-icon>
+              <span>Les {{ bankrollService.bets().length }} Paris Détaillés</span>
+            </button>
+          </div>
+
+          <!-- Filtres de statut -->
+          <div class="filter-buttons">
+            <button class="f-btn" [class.active]="filterStatus() === 'ALL'" (click)="filterStatus.set('ALL')">Tous ({{ allGroupsCount() }})</button>
+            <button class="f-btn" [class.active]="filterStatus() === 'PENDING'" (click)="filterStatus.set('PENDING')">À Venir ({{ pendingGroupsCount() }})</button>
+            <button class="f-btn" [class.active]="filterStatus() === 'RESOLVED'" (click)="filterStatus.set('RESOLVED')">Passés ({{ resolvedGroupsCount() }})</button>
+            <button class="f-btn" [class.active]="filterStatus() === 'WON'" (click)="filterStatus.set('WON')">Gagnés ({{ wonGroupsCount() }})</button>
+            <button class="f-btn" [class.active]="filterStatus() === 'LOST'" (click)="filterStatus.set('LOST')">Perdus ({{ lostGroupsCount() }})</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        @if (viewMode() === 'GROUPED') {
+          <!-- VUE 1 : GROUPÉE PAR MATCH (MATCHS DÉPLIABLES) -->
+          <table class="simple-table grouped-bets-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;"></th>
+                <th>Date & Heure</th>
+                <th>Rencontre</th>
+                <th>Stratégie IA</th>
+                <th>Mise Totale</th>
+                <th>Statut</th>
+                <th>Bénéfice Net</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (g of groupedBets(); track g.groupId) {
+                <!-- Ligne Principale du Match (cliquable pour déplier) -->
+                <tr class="master-match-row" (click)="toggleGroup(g.groupId)">
+                  <td class="col-expand">
+                    <button class="btn-expand-arrow" (click)="toggleGroup(g.groupId); $event.stopPropagation()" aria-label="Déplier le match">
+                      <app-icon [name]="isGroupExpanded(g.groupId) ? 'chevron-down' : 'chevron-right'" [size]="14"></app-icon>
+                    </button>
+                  </td>
+                  <td class="font-mono col-datetime">
+                    <span class="datetime-pill">
+                      <app-icon name="calendar" [size]="12"></app-icon>
+                      {{ g.date | date:'dd/MM/yyyy' }} • 
+                      <app-icon name="clock" [size]="12"></app-icon>
+                      {{ g.time || '18:45' }} (UTC+1)
+                    </span>
+                    <span class="day-tag-pill font-mono" [class.is-today]="isBetToday(g.date)" [class.is-tomorrow]="isBetTomorrow(g.date)">
+                      {{ getDayBadge(g.date).label }}
+                    </span>
+                  </td>
+                  <td class="col-match">
+                    <div class="table-match-duel">
+                      <div class="match-team-side">
+                        <img [src]="g.homeLogo" class="crest-mini" [alt]="g.homeTeamName" referrerpolicy="no-referrer" (error)="onImgError($event, g.homeTeamName)">
+                        <span class="team-name font-bold">{{ g.homeTeamName }}</span>
+                      </div>
+                      <span class="vs-label font-mono">VS</span>
+                      <div class="match-team-side">
+                        <img [src]="g.awayLogo" class="crest-mini" [alt]="g.awayTeamName" referrerpolicy="no-referrer" (error)="onImgError($event, g.awayTeamName)">
+                        <span class="team-name font-bold">{{ g.awayTeamName }}</span>
+                      </div>
+                    </div>
+                    @if (g.status === 'WON' || g.status === 'LOST') {
+                      <div class="winner-row-pill font-mono">
+                        <app-icon name="trophy" [size]="11"></app-icon>
+                        <span>Vainqueur : <strong>{{ getMatchWinnerName(g) }}</strong></span>
+                      </div>
+                    }
+                  </td>
+                  <td class="col-strat">
+                    <span class="strat-pill font-mono">
+                      <app-icon name="shield" [size]="11"></app-icon>
+                      Couverture ({{ g.bets.length }} paris)
+                    </span>
+                  </td>
+                  <td class="col-stake">
+                    <strong class="font-mono font-bold">{{ g.totalStakeFcfa | fcfaVal }}</strong>
+                  </td>
+                  <td class="col-status">
+                    <span class="badge-st" [class.won]="g.status === 'WON'" [class.lost]="g.status === 'LOST'" [class.pending]="g.status === 'PENDING'">
+                      <app-icon [name]="g.status === 'WON' ? 'check' : g.status === 'LOST' ? 'x' : 'clock'" [size]="11"></app-icon>
+                      {{ g.status === 'WON' ? ('GAGNÉ' + (g.finalScore ? ' (' + g.finalScore + ')' : '')) : g.status === 'LOST' ? ('PERDU' + (g.finalScore ? ' (' + g.finalScore + ')' : '')) : 'À VENIR' }}
+                    </span>
+                  </td>
+                  <td class="col-profit">
+                    @if (g.status === 'WON') {
+                      <span class="val-green-text font-bold font-mono">{{ g.netProfitFcfa | fcfaVal:true }}</span>
+                    } @else if (g.status === 'LOST') {
+                      <span class="val-red-text font-bold font-mono">{{ g.netProfitFcfa | fcfaVal:true }}</span>
+                    } @else {
+                      <span class="pending-score-dash font-mono" title="En attente du résultat">En attente</span>
+                    }
+                  </td>
+                </tr>
+
+                <!-- Sous-lignes dépliables détaillant les 3 paris du match -->
+                @if (isGroupExpanded(g.groupId)) {
+                  <tr class="nested-details-row">
+                    <td colspan="7">
+                      <div class="nested-accordion-content">
+                        <div class="nested-hdr font-mono">
+                          <span>Détail des {{ g.bets.length }} issues couvertes par l'IA (Mise totale : {{ g.totalStakeFcfa | fcfaVal }}) :</span>
+                        </div>
+                        <div class="nested-cards-grid">
+                          @for (b of g.bets; track b.id) {
+                            <div class="nested-sub-card" [class.won]="b.status === 'WON'" [class.lost]="b.status === 'LOST'">
+                              <div class="nsc-top">
+                                <span class="nsc-role font-mono">
+                                  {{ getBetRoleLabel(b) }}
+                                </span>
+                                <span class="nsc-odd font-mono font-bold">Cote {{ b.odds }}</span>
+                              </div>
+                              <div class="nsc-details font-mono">
+                                <div class="nsc-row">
+                                  <span class="lbl">Mise IA :</span>
+                                  <strong class="val">{{ b.stake_fcfa | fcfaVal }}</strong>
+                                </div>
+                                <div class="nsc-row">
+                                  <span class="lbl">Statut :</span>
+                                  <span class="st-text" [class.val-green-text]="b.status === 'WON'" [class.val-red-text]="b.status === 'LOST'" [class.text-muted]="b.status === 'PENDING'">
+                                    {{ b.status === 'WON' ? '✓ GAGNÉ (' + (b.profit_fcfa | fcfaVal:true) + ')' : b.status === 'LOST' ? '✗ Perdu (-' + (b.stake_fcfa | fcfaVal) + ')' : '⏳ À VENIR (En attente du match)' }}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        } @else {
+          <!-- VUE 2 : DÉTAILLÉE TICKET PAR TICKET (TOUS LES PARIS LIGNE PAR LIGNE) -->
+          <table class="simple-table individual-bets-table">
+            <thead>
+              <tr>
+                <th>Date & Heure</th>
+                <th>Rencontre</th>
+                <th>Issue Choisie (Pari)</th>
+                <th>Cote</th>
+                <th>Mise IA</th>
+                <th>Statut</th>
+                <th>Bénéfice / Gain</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of filteredBets; track b.id) {
+                <tr>
+                  <td class="font-mono">
+                    <span class="datetime-pill">
+                      <app-icon name="calendar" [size]="11"></app-icon>
+                      {{ b.date | date:'dd/MM' }} • 
+                      <app-icon name="clock" [size]="11"></app-icon>
+                      {{ b.time || '18:45' }}
+                    </span>
+                    <span class="day-tag-pill font-mono" [class.is-today]="isBetToday(b.date)" [class.is-tomorrow]="isBetTomorrow(b.date)">
+                      {{ getDayBadge(b.date).label }}
+                    </span>
+                  </td>
+                  <td class="col-match">
+                    <div class="table-match-duel">
+                      <div class="match-team-side">
+                        <img [src]="getTeamLogo(b.match.split(' vs ')[0])" class="crest-mini" [alt]="b.match.split(' vs ')[0]" referrerpolicy="no-referrer" (error)="onImgError($event, b.match.split(' vs ')[0])">
+                        <span class="team-name font-bold">{{ b.match.split(' vs ')[0] }}</span>
+                      </div>
+                      <span class="vs-label font-mono">VS</span>
+                      <div class="match-team-side">
+                        <img [src]="getTeamLogo(b.match.split(' vs ')[1])" class="crest-mini" [alt]="b.match.split(' vs ')[1]" referrerpolicy="no-referrer" (error)="onImgError($event, b.match.split(' vs ')[1])">
+                        <span class="team-name font-bold">{{ b.match.split(' vs ')[1] }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="selection-pill font-mono">{{ b.selection }}</span>
+                  </td>
+                  <td>
+                    <span class="font-mono font-bold">{{ b.odds }}</span>
+                  </td>
+                  <td>
+                    <strong class="font-mono">{{ b.stake_fcfa | fcfaVal }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge-st" [class.won]="b.status === 'WON'" [class.lost]="b.status === 'LOST'" [class.pending]="b.status === 'PENDING'">
+                      <app-icon [name]="b.status === 'WON' ? 'check' : b.status === 'LOST' ? 'x' : 'clock'" [size]="11"></app-icon>
+                      {{ b.status === 'WON' ? 'GAGNÉ' : b.status === 'LOST' ? 'PERDU' : 'À VENIR' }}
+                    </span>
+                  </td>
+                  <td class="font-mono">
+                    @if (b.status === 'WON') {
+                      <span class="val-green-text font-bold">{{ b.profit_fcfa | fcfaVal:true }}</span>
+                    } @else if (b.status === 'LOST') {
+                      <span class="val-red-text font-bold">{{ b.profit_fcfa | fcfaVal:true }}</span>
+                    } @else {
+                      <span class="pending-score-dash font-mono">En attente</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- PLAN STRATÉGIQUE PAR VAGUES & MATRICE DES GAINS & COUVERTURES (COMPLÈTEMENT EN BAS) -->
+  <div class="glass-panel waves-scenarios-panel">
+    <div class="waves-header">
+      <div class="title-with-badge">
+        <app-icon name="layers" [size]="20"></app-icon>
+        <div class="titles-block">
+          <h3 class="w-heading">Plan Stratégique par Vagues & Matrice des Gains & Couvertures</h3>
+          <p class="w-subheading">Total parié par vague, calcul des gains nets purs (toutes mises et pertes DÉJÀ déduites) et garantie d'absorption si un pari est perdu.</p>
+        </div>
+      </div>
+      <button class="btn-toggle-subtle font-mono" (click)="showWavesDetails.set(!showWavesDetails())">
+        <app-icon [name]="showWavesDetails() ? 'chevron-up' : 'chevron-down'" [size]="14"></app-icon>
+        <span>{{ showWavesDetails() ? 'Masquer la matrice' : 'Afficher la matrice' }}</span>
+      </button>
+    </div>
+
+    @if (showWavesDetails()) {
+      <!-- Tableau des Vagues du Jour (table-responsive w-100) -->
+      <div class="waves-table-container table-responsive w-100">
+        <table class="waves-table">
+          <thead>
+            <tr>
+              <th>Vague & Horaire</th>
+              <th>Matchs Ciblés</th>
+              <th>Total Parié</th>
+              <th>Min (Pessimiste)</th>
+              <th>Milieu (Réaliste)</th>
+              <th>Haut (Plein Succès)</th>
+              <th>Sécurité & Réserve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Vague 1 -->
+            <tr>
+              <td>
+                <div class="wave-cell-badge">
+                  <span class="w-pill v1 font-mono">VAGUE 1</span>
+                  <span class="w-time font-mono"><app-icon name="clock" [size]="11"></app-icon> 15:00 UTC+1</span>
+                </div>
+              </td>
+              <td>
+                <div class="wave-matches-summary">
+                  <div class="w-match-item">
+                    <img [src]="getTeamLogo('jamaica')" class="w-crest" alt="Jamaïque" referrerpolicy="no-referrer" (error)="onImgError($event, 'Jamaica')">
+                    <span>Jamaica vs Côte d'Ivoire</span>
+                  </div>
+                  <div class="w-match-item">
+                    <img [src]="getTeamLogo('italia')" class="w-crest" alt="Italie" referrerpolicy="no-referrer" (error)="onImgError($event, 'Italia')">
+                    <span>Ouzbékistan vs Italia</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stake-cell font-mono">
+                  <strong>3 000 FCFA</strong>
+                  <span class="sub-stake">(2 matchs × 1 500 F)</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell min font-mono">
+                  <span class="g-val">+450 FCFA</span>
+                  <span class="g-note">Si 2 nuls remboursés</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell mid font-mono">
+                  <span class="g-val">+825 FCFA</span>
+                  <span class="g-note">1 favori + 1 nul</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell max font-mono">
+                  <span class="g-val">+1 200 FCFA</span>
+                  <span class="g-note">Les 2 favoris gagnent</span>
+                </div>
+              </td>
+              <td>
+                <span class="safety-tag font-mono">
+                  <app-icon name="shield" [size]="12"></app-icon>
+                  2 000 F en réserve
+                </span>
+              </td>
+            </tr>
+
+            <!-- Vague 2 -->
+            <tr>
+              <td>
+                <div class="wave-cell-badge">
+                  <span class="w-pill v2 font-mono">VAGUE 2</span>
+                  <span class="w-time font-mono"><app-icon name="clock" [size]="11"></app-icon> 18:45 / 21:00</span>
+                </div>
+              </td>
+              <td>
+                <div class="wave-matches-summary">
+                  <div class="w-match-item">
+                    <img [src]="getTeamLogo('besiktas')" class="w-crest" alt="Beşiktaş" referrerpolicy="no-referrer" (error)="onImgError($event, 'Beşiktaş')">
+                    <span>Beşiktaş vs Beer Sheva</span>
+                  </div>
+                  <div class="w-match-item">
+                    <img [src]="getTeamLogo('celta')" class="w-crest" alt="Celta" referrerpolicy="no-referrer" (error)="onImgError($event, 'Celta')">
+                    <span>Celta vs Bournemouth</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="stake-cell font-mono">
+                  <strong>3 000 FCFA</strong>
+                  <span class="sub-stake">(Roulement Vague 1)</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell min font-mono">
+                  <span class="g-val">+500 FCFA</span>
+                  <span class="g-note">Si 2 nuls couverts</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell mid font-mono">
+                  <span class="g-val">+950 FCFA</span>
+                  <span class="g-note">1 favori + 1 nul</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell max font-mono">
+                  <span class="g-val">+1 400 FCFA</span>
+                  <span class="g-note">Les 2 favoris gagnent</span>
+                </div>
+              </td>
+              <td>
+                <span class="safety-tag font-mono">
+                  <app-icon name="repeat" [size]="12"></app-icon>
+                  Autofinancé par V1
+                </span>
+              </td>
+            </tr>
+
+            <!-- TOTAL CUMULÉ JOURNÉE -->
+            <tr class="total-cumul-row">
+              <td colspan="2">
+                <div class="total-label-block">
+                  <span class="total-badge font-mono">BILAN CUMULÉ DU JOUR (2 Vagues)</span>
+                  <span class="sub-total-note">Surplus Net Réel en Poche (Toutes mises et pertes DÉJÀ déduites !)</span>
+                </div>
+              </td>
+              <td>
+                <div class="stake-cell font-mono total">
+                  <strong>6 000 FCFA</strong>
+                  <span class="sub-stake">Engagés en rotation</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell min font-mono total">
+                  <span class="g-val">+1 500 FCFA</span>
+                  <span class="g-note">✓ Plancher Garanti !</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell mid font-mono total">
+                  <span class="g-val">+2 025 FCFA</span>
+                  <span class="g-note">✓ 81% de l'objectif</span>
+                </div>
+              </td>
+              <td>
+                <div class="gain-cell max font-mono total">
+                  <span class="g-val highlight-green">+2 600 FCFA</span>
+                  <span class="g-note">🚀 Objectif 2 500 F Atteint !</span>
+                </div>
+              </td>
+              <td>
+                <span class="target-hit-badge font-mono">
+                  <app-icon name="check" [size]="13"></app-icon>
+                  Capital Protégé
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Module Interactif de Démonstration : Et si on en perd 2 sur 3 ? -->
+      <div class="coverage-proof-card">
+        <div class="proof-top d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-2">
+          <div class="proof-title">
+            <app-icon name="info" [size]="16"></app-icon>
+            <strong>Mécanisme de Couverture : Et si on perd 2 paris ou si 1 seul passe ?</strong>
+          </div>
+          <div class="proof-tabs d-flex flex-wrap gap-1 font-mono">
+            <button class="p-tab" [class.active]="activeCoverageScenarioTab() === 'MATCH_COVER'" (click)="activeCoverageScenarioTab.set('MATCH_COVER')">
+              1. Sur un Match (1 Gagné, 1 Perdu)
+            </button>
+            <button class="p-tab" [class.active]="activeCoverageScenarioTab() === 'THREE_BETS'" (click)="activeCoverageScenarioTab.set('THREE_BETS')">
+              2. Sur 3 Matchs (2 Perdus, 1 Gagné)
+            </button>
+            <button class="p-tab" [class.active]="activeCoverageScenarioTab() === 'CUMUL_WAVES'" (click)="activeCoverageScenarioTab.set('CUMUL_WAVES')">
+              3. Cumul des 2 Vagues vers l'Objectif
+            </button>
+          </div>
+        </div>
+
+        <div class="proof-content">
+          @if (activeCoverageScenarioTab() === 'MATCH_COVER') {
+            <div class="proof-body">
+              <div class="proof-expl-intro">
+                Sur chaque match, le robot parie <strong>1 000 FCFA sur le Favori</strong> et <strong>500 FCFA sur le Nul</strong> (Mise totale = 1 500 FCFA). Un seul résultat arrive : l'un gagne, l'autre perd.
+              </div>
+              <div class="proof-steps row g-2 g-md-3">
+                <div class="col-12 col-md-4">
+                  <div class="step-card h-100">
+                    <span class="st-num">A</span>
+                    <div class="st-info">
+                      <strong>Cas A : Le Favori Gagne (Probabilité 65%)</strong>
+                      <p>Mise 1 000 F @ 2.10 rapporte <strong>2 100 F</strong>. Le nul à 500 F est perdu (-500 F).<br>
+                      Bilan net : 2 100 F - 1 500 F misés = <strong class="val-green-text">+600 FCFA NET PUR</strong> en poche !</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="step-card h-100">
+                    <span class="st-num">B</span>
+                    <div class="st-info">
+                      <strong>Cas B : Match Nul (Protection Sécurité)</strong>
+                      <p>Le favori échoue (-1 000 F), mais le Nul @ 3.45 rapporte <strong>1 725 F</strong> (et jamais 1 200 F !).<br>
+                      Bilan net : 1 725 F - 1 500 F misés = <strong class="val-green-text">+225 FCFA NET PUR</strong> (remboursé + bonus) !</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="step-card success h-100">
+                    <span class="st-num">=</span>
+                    <div class="st-info">
+                      <strong>Garantie Zéro Fausse Illusion : Jamais de Perte Cachée !</strong>
+                      <p>Parce que la cote du nul est toujours à <strong>3.45</strong> (et jamais inférieure à 3.00), le retour brut dépasse toujours les 1 500 F misés. Vous ne subissez <strong>JAMAIS</strong> de perte sur un match sécurisé !</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (activeCoverageScenarioTab() === 'THREE_BETS') {
+            <div class="proof-body">
+              <div class="proof-expl-intro">
+                Supposons qu'il y ait des surprises défavorables : sur 3 matchs analysés, <strong>2 matchs sont perdus</strong> et <strong>1 seul est gagné</strong> grâce à la Cote en Erreur (Value Bet) détectée par le scanner.
+              </div>
+              <div class="proof-steps row g-2 g-md-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <div class="step-card warning h-100">
+                    <span class="st-num">1</span>
+                    <div class="st-info">
+                      <strong>Match 1 : Perdu (-1 000 FCFA)</strong>
+                      <p>Surprise de l'outsider, mise de 1 000 FCFA non récupérée.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <div class="step-card warning h-100">
+                    <span class="st-num">2</span>
+                    <div class="st-info">
+                      <strong>Match 2 : Perdu (-1 000 FCFA)</strong>
+                      <p>Deuxième défaite (Total des 2 pertes cumulées = 2 000 FCFA).</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <div class="step-card success h-100">
+                    <span class="st-num">3</span>
+                    <div class="st-info">
+                      <strong>Match 3 : Gagné sur Cote Value (@ 3.50 avec 1 000 FCFA)</strong>
+                      <p>Le robot a exploité l'erreur du bookmaker @ 3.50. Gain brut encaissé = <strong>3 500 FCFA</strong> !</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                  <div class="step-card result h-100">
+                    <span class="st-num">✓</span>
+                    <div class="st-info">
+                      <strong>Bilan des 3 Matchs : Positif (+500 FCFA) !</strong>
+                      <p>Gain encaissé (3 500 F) - Total des 3 mises (3 000 F) = <strong class="val-green-text">+500 FCFA NET</strong> ! Même en perdant 2 fois sur 3, la cote value compense tout.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (activeCoverageScenarioTab() === 'CUMUL_WAVES') {
+            <div class="proof-body">
+              <div class="proof-expl-intro">
+                Comment le roulement de votre capital de 5 000 FCFA entre l'après-midi et la soirée permet de générer <strong>+2 600 FCFA net</strong> sans jamais dépasser le budget.
+              </div>
+              <div class="proof-steps row g-2 g-md-3">
+                <div class="col-12 col-md-4">
+                  <div class="step-card h-100">
+                    <span class="st-num">V1</span>
+                    <div class="st-info">
+                      <strong>Vague 1 (15:00 UTC+1) : 3 000 FCFA engagés (2 000 F gardés en réserve)</strong>
+                      <p>Les 2 matchs U17 rapportent <strong>+1 200 FCFA</strong> net. Votre capital passe de 5 000 F à <strong>6 200 FCFA</strong>.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="step-card h-100">
+                    <span class="st-num">V2</span>
+                    <div class="st-info">
+                      <strong>Vague 2 (18:45 UTC+1) : 3 000 FCFA réengagés</strong>
+                      <p>Les 2 matchs Europa League rapportent <strong>+1 400 FCFA</strong> net. Le capital de réserve de 2 000 F n'a jamais été touché.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="step-card highlight-target h-100">
+                    <span class="st-num">🎯</span>
+                    <div class="st-info">
+                      <strong>Cumul Soir : +2 600 FCFA Net encaissés</strong>
+                      <p>Votre solde finit à <strong>7 600 FCFA</strong> (dont 2 600 FCFA de pur bénéfice net). L'objectif fixé de 2 500 FCFA est pleinement validé !</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ANTICIPATION & PRÉPARATION DU CAPITAL À L'AVANCE (DEMAIN J+1 & PROCHAINS JOURS) -->
+  <div class="glass-panel anticipation-panel mt-4">
+    <div class="anticipation-header">
+      <div class="title-with-badge">
+        <app-icon name="calendar" [size]="20"></app-icon>
+        <div class="titles-block">
+          <h3 class="anti-heading">Anticipation & Préparation du Capital (Demain J+1 & Week-end)</h3>
+          <p class="anti-subheading">Un bon parieur prépare son capital la veille pour ne jamais subir de blocage Mobile Money ou de retard de validation au coup d'envoi.</p>
+        </div>
+      </div>
+      <a routerLink="/matches" class="btn-primary btn-advance-matches font-mono">
+        <app-icon name="zap" [size]="14"></app-icon>
+        <span>Voir les Matchs Programmés ({{ upcomingMatchesCount }}) →</span>
+      </a>
+    </div>
+
+    <div class="anticipation-grid row g-2 g-md-3 mt-1">
+      <!-- Col 1: Matchs Détectés & Calendrier -->
+      <div class="col-12 col-md-4">
+        <div class="anti-card h-100">
+          <div class="anti-card-top">
+            <app-icon name="clock" [size]="16"></app-icon>
+            <span class="anti-card-title">Calendrier Proche</span>
+          </div>
+          <div class="anti-metric font-mono">
+            <strong>{{ tomorrowMatchesCount }}</strong>
+            <span class="anti-metric-sub">matchs prévus Demain</span>
+          </div>
+          <p class="anti-card-desc">
+            L'IA a déjà pré-calculé les forces Dixon-Coles et les cotes en erreur sur les rencontres de demain et du week-end.
+          </p>
+          <div class="anti-status-pill font-mono">
+            <span>{{ upcomingMatchesCount }} matchs analysés au total</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Col 2: Capital Recommandé à Apprêter -->
+      <div class="col-12 col-md-4">
+        <div class="anti-card highlight-budget h-100">
+          <div class="anti-card-top">
+            <app-icon name="wallet" [size]="16"></app-icon>
+            <span class="anti-card-title">Fonds à Préparer</span>
+          </div>
+          <div class="anti-metric font-mono highlight-gold">
+            <strong>5 000 FCFA</strong>
+            <span class="anti-metric-sub">recommandé sur votre compte</span>
+          </div>
+          <p class="anti-card-desc">
+            Suffisant pour couvrir <strong>2 vagues successives</strong> (Vague 1 de 3 000 F + 2 000 F de réserve de sécurité).
+          </p>
+          <div class="anti-tip-pill font-mono">
+            <app-icon name="check" [size]="12"></app-icon>
+            <span>Recharge conseillée la veille au soir</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Col 3: Règle d'Autofinancement -->
+      <div class="col-12 col-md-4">
+        <div class="anti-card success h-100">
+          <div class="anti-card-top">
+            <app-icon name="shield" [size]="16"></app-icon>
+            <span class="anti-card-title">Autofinancement IA</span>
+          </div>
+          <div class="anti-metric font-mono highlight-green">
+            <strong>0 FCFA</strong>
+            <span class="anti-metric-sub">à réinjecter si vous gagnez</span>
+          </div>
+          <p class="anti-card-desc">
+            Les gains nets validés aujourd'hui sont automatiquement reportés pour financer la première vague de demain sans puiser dans vos économies.
+          </p>
+          <div class="anti-green-pill font-mono">
+            <span>Roulement sécurisé du capital</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

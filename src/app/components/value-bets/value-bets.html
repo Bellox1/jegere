@@ -1,0 +1,165 @@
+<div class="vb-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Scanner de Cotes en Erreur (+EV) & Conversion FCFA</h1>
+      <p class="page-sub">Identifie les erreurs de cotation des bookmakers par rapport aux probabilités mathématiques avec conversion immédiate en Franc CFA (XOF / XAF)</p>
+    </div>
+  </div>
+
+  <!-- Market Currency & Mathematical Banner -->
+  <div class="glass-panel formula-banner">
+    <div class="formula-col">
+      <div class="col-head">
+        <app-icon name="coins" [size]="15"></app-icon>
+        <span class="f-badge">Taux de Change Officiel du Marché</span>
+      </div>
+      <div class="fcfa-highlight-box">
+        <span class="rate-bold font-mono">1 EUR (€) = 655,957 FCFA</span>
+        <span class="rate-sub">Parité fixe officielle Zone Franc CFA (BCEAO / BEAC)</span>
+      </div>
+      <span class="f-desc">Toutes les mises recommandées et les gains potentiels sont automatiquement convertis en FCFA ci-dessous.</span>
+    </div>
+
+    <div class="formula-col">
+      <div class="col-head">
+        <app-icon name="trending-up" [size]="15"></app-icon>
+        <span class="f-badge">Critère de Kelly Fractionnaire</span>
+      </div>
+      <code>Mise = (b × p - q) / b × 0.25 (Quart de Kelly)</code>
+      <span class="f-desc">Optimise le capital en réduisant le risque de variance lors des séries négatives.</span>
+    </div>
+  </div>
+
+  <!-- Controls Filter Bar -->
+  <div class="glass-panel vb-controls">
+    <div class="filter-item">
+      <label>Seuil Minimal d'Espérance : <strong class="val-green-text font-mono">+{{ minEv() }}% EV</strong></label>
+      <input type="range" min="1" max="20" step="0.5" [ngModel]="minEv()" (ngModelChange)="minEv.set($event)">
+    </div>
+
+    <div class="filter-item">
+      <label>Championnat :</label>
+      <select [ngModel]="selectedLeague()" (ngModelChange)="selectedLeague.set($event)">
+        <option value="ALL">Toutes les Ligues</option>
+        @for (l of dataService.leagues(); track l.id) {
+          <option [value]="l.name">{{ l.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="count-badge font-mono">
+      {{ filteredBets.length }} Cotes en Erreur Détectées
+    </div>
+  </div>
+
+  <!-- Value Bets Grid (Responsive) -->
+  <div class="vb-grid">
+    @for (vb of filteredBets; track $index) {
+      <div class="vb-card glass-panel glass-panel-hover">
+        <!-- Header -->
+        <div class="vbc-header">
+          <div class="vbc-match-info">
+            <div class="vbc-league-row">
+              <span class="vbc-league">{{ vb.league }}</span>
+              <span class="vbc-datetime font-mono">
+                <app-icon name="calendar" [size]="12"></app-icon>
+                {{ vb.date ? (vb.date | date:'dd MMM yyyy') : '26 Nov. 2026' }} • 
+                <app-icon name="clock" [size]="12"></app-icon>
+                {{ vb.time || '18:45' }} (UTC+1)
+              </span>
+            </div>
+            <div class="vbc-teams-duel">
+              <div class="duel-team">
+                <img [src]="vb.home_team?.logo" class="crest-small" [alt]="vb.home_team?.name" (error)="onImgError($event, vb.home_team?.name)">
+                <span class="team-txt">{{ vb.home_team?.name || 'Dom' }}</span>
+              </div>
+              <span class="duel-vs font-mono">vs</span>
+              <div class="duel-team">
+                <img [src]="vb.away_team?.logo" class="crest-small" [alt]="vb.away_team?.name" (error)="onImgError($event, vb.away_team?.name)">
+                <span class="team-txt">{{ vb.away_team?.name || 'Ext' }}</span>
+              </div>
+            </div>
+          </div>
+          <!-- Dynamic Indicator Badge -->
+          <div class="vbc-badge-indicator font-mono">
+            +{{ vb.expected_value_pct }}% EV
+          </div>
+        </div>
+
+        <!-- Selection / Marché -->
+        <div class="vbc-selection-box">
+          <span class="lbl">Marché : {{ vb.market }}</span>
+          <h4 class="val">{{ vb.selection }}</h4>
+        </div>
+
+        <!-- Odds & Edge -->
+        <div class="vbc-stats-grid">
+          <div class="st-cell">
+            <span class="lbl">Cote Bookmaker</span>
+            <span class="val font-mono">{{ vb.bookmaker_odd }}</span>
+            <span class="sub font-mono">Implicite : {{ vb.implied_probability }}%</span>
+          </div>
+
+          <div class="st-cell">
+            <span class="lbl">Cote Juste</span>
+            <span class="val font-mono text-muted">{{ vb.fair_odd }}</span>
+            <span class="sub font-mono">Modèle : {{ vb.model_probability }}%</span>
+          </div>
+
+          <div class="st-cell">
+            <span class="lbl">Avantage Joueur (Edge)</span>
+            <span class="val font-mono val-green-text">+{{ vb.edge_pct }}%</span>
+            <span class="sub">Écart mathématique</span>
+          </div>
+
+          <div class="st-cell">
+            <span class="lbl">Allocation Kelly</span>
+            <span class="val font-mono">{{ vb.recommended_stake_pct }}%</span>
+            <span class="sub">De la Bankroll</span>
+          </div>
+        </div>
+
+        <!-- Conversion FCFA : Prix en Erreur, Mise & Gain Potentiel -->
+        <div class="fcfa-conversion-card">
+          <div class="fcfa-row">
+            <div class="fcfa-col">
+              <span class="fcfa-lbl">Mise Recommandée :</span>
+              <span class="fcfa-converted font-mono font-bold">
+                {{ getRecommendedStakeFcfa(vb) | number }} FCFA
+              </span>
+              <span class="fcfa-eur font-mono">
+                ≈ {{ (getRecommendedStakeFcfa(vb) / fcfaRate) | number:'1.2-2' }} €
+              </span>
+            </div>
+
+            <div class="fcfa-col text-right">
+              <span class="fcfa-lbl">Gain Net Potentiel :</span>
+              <span class="fcfa-converted font-mono font-bold val-green-text">
+                +{{ getPotentialNetProfitFcfa(vb) | number }} FCFA
+              </span>
+              <span class="fcfa-eur font-mono val-green-text">
+                ≈ +{{ (getPotentialNetProfitFcfa(vb) / fcfaRate) | number:'1.2-2' }} €
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="vbc-footer">
+          <div class="conf-indicator">
+            <span>Confiance : </span>
+            <strong [class.val-green-text]="vb.confidence === 'Élevée'" [class.val-amber-text]="vb.confidence === 'Moyenne'">
+              {{ vb.confidence }}
+            </strong>
+          </div>
+          <div class="ai-covered-pill font-mono">
+            <span class="indicator-dot-live"></span>
+            <app-icon name="zap" [size]="13"></app-icon>
+            <span>Couvert en Auto par l'IA (1X2)</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

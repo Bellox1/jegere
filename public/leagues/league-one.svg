@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="eflRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e63946"/>
+      <stop offset="100%" stop-color="#b7094c"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0a1128" stroke="#e63946" stroke-width="2.5"/>
+  <!-- English Shield -->
+  <path d="M30 24 L90 24 L90 64 C90 88, 60 104, 60 104 C60 104, 30 88, 30 64 Z" fill="#001f54" stroke="#ffffff" stroke-width="3.5"/>
+  <!-- 3 EFL Red Footballs Chevron -->
+  <circle cx="60" cy="44" r="10" fill="url(#eflRed)" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="45" cy="66" r="9" fill="url(#eflRed)" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="75" cy="66" r="9" fill="url(#eflRed)" stroke="#ffffff" stroke-width="2"/>
+  <!-- Central Number 1 -->
+  <path d="M57 78 L63 78 L63 94 L57 94 Z" fill="#ffffff"/>
+  <path d="M55 83 L63 78" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="53" y="94" width="14" height="3" fill="#ffffff"/>
+</svg>

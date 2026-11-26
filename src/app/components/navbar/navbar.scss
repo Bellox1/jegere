@@ -1,0 +1,265 @@
+.navbar-wrapper {
+  background: #000000;
+  border-bottom: 1px solid #27272a;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+}
+
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #18181b;
+  border: 1px solid #27272a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  letter-spacing: 0.04em;
+}
+
+.brand-subtitle {
+  font-size: 0.7rem;
+  color: #71717a;
+  font-weight: 400;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #09090b;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid #27272a;
+
+  .nav-item {
+    text-decoration: none;
+    color: #a1a1aa;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.35rem;
+    font-size: 0.825rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.15s ease;
+
+    &:hover {
+      color: #ffffff;
+      background: #18181b;
+    }
+
+    &.active {
+      color: #000000;
+      background: #ffffff;
+      font-weight: 700;
+    }
+
+    .pill-indicator {
+      font-size: 0.65rem;
+      background: #10b981;
+      color: #000000;
+      padding: 0.1rem 0.35rem;
+      border-radius: 9999px;
+      font-weight: 800;
+    }
+  }
+}
+
+.right-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.engine-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: #121212;
+  border: 1px solid #27272a;
+  color: #e4e4e7;
+
+  .indicator-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    &.online {
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    &.client {
+      background: #71717a;
+    }
+  }
+}
+
+.quick-bankroll {
+  background: #121212;
+  border: 1px solid #27272a;
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-decoration: none;
+  color: #ffffff;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: #3f3f46;
+  }
+
+  .bankroll-info {
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+
+    .bankroll-label { color: #71717a; }
+    .bankroll-val {
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 700;
+      &.val-green { color: #10b981; }
+      &.val-red { color: #ef4444; }
+    }
+  }
+
+  .bankroll-fcfa {
+    font-size: 0.68rem;
+    color: #a1a1aa;
+    line-height: 1;
+  }
+}
+
+/* Mobile Toggle Button */
+.mobile-toggle-btn {
+  background: #121212;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+
+  &:hover {
+    background: #18181b;
+  }
+}
+
+/* Mobile Drawer */
+.mobile-nav-drawer {
+  background: #09090b;
+  border-bottom: 1px solid #27272a;
+  padding: 1rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  .mobile-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #27272a;
+    font-size: 0.8rem;
+
+    .mobile-bankroll-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+
+      .lbl { font-size: 0.68rem; color: #71717a; }
+      .val-green { color: #10b981; }
+      .val-red { color: #ef4444; }
+      .fcfa-sub { font-size: 0.7rem; color: #a1a1aa; }
+    }
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .mobile-nav-item {
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #a1a1aa;
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 500;
+      cursor: pointer;
+
+      &:hover {
+        background: #18181b;
+        color: #ffffff;
+      }
+
+      &.active {
+        background: #ffffff;
+        color: #000000;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+.mobile-only {
+  display: none !important;
+}
+
+@media (max-width: 960px) {
+  .desktop-only {
+    display: none !important;
+  }
+  .mobile-only {
+    display: flex !important;
+  }
+}

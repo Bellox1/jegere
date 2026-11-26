@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="afaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd54f"/>
+      <stop offset="100%" stop-color="#ffb300"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0c121e" stroke="#ffd54f" stroke-width="2.5"/>
+  <!-- Argentine Shield -->
+  <path d="M32 26 L88 26 L88 64 C88 88, 60 102, 60 102 C60 102, 32 88, 32 64 Z" fill="#ffffff" stroke="#75aadb" stroke-width="4"/>
+  <!-- Celeste Stripes -->
+  <path d="M34 30 L50 30 L50 78 C44 74, 38 68, 34 60 Z" fill="#75aadb"/>
+  <path d="M70 30 L86 30 L86 60 C82 68, 76 74, 70 78 Z" fill="#75aadb"/>
+  <!-- Sun of May (Sol de Mayo) Golden Emblem -->
+  <circle cx="60" cy="56" r="15" fill="url(#afaGold)" stroke="#d48800" stroke-width="2"/>
+  <circle cx="60" cy="56" r="8" fill="#ffffff"/>
+  <!-- 3 World Champion Stars -->
+  <polygon points="60,14 62,19 67,19 63,22 65,27 60,24 55,27 57,22 53,19 58,19" fill="url(#afaGold)"/>
+  <polygon points="46,18 48,22 52,22 49,25 50,29 46,27 42,29 44,25 41,22 45,22" fill="url(#afaGold)"/>
+  <polygon points="74,18 76,22 80,22 77,25 78,29 74,27 70,29 72,25 69,22 73,22" fill="url(#afaGold)"/>
+</svg>

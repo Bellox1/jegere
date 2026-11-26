@@ -1,0 +1,137 @@
+<div class="settings-page container-fluid px-2 px-md-4 py-3">
+  <div class="page-header mb-4">
+    <div>
+      <h1 class="page-title fs-3 fw-bold text-white mb-1">Configuration du Système & APIs</h1>
+      <p class="page-sub text-secondary small mb-0">Basculez entre le moteur Python FastAPI et le moteur Angular client, et connectez vos clés d'API football</p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Engine Configuration (Bootstrap col-12 col-lg-6) -->
+    <div class="col-12 col-lg-6">
+      <div class="glass-panel s-card h-100">
+        <div class="s-card-header mb-3">
+          <h3 class="fs-5 fw-bold text-white mb-1">Moteur Prédictif & Architecture</h3>
+          <span class="sub text-secondary small">Choisissez l'environnement d'exécution des simulations Dixon-Coles</span>
+        </div>
+
+        <div class="engine-mode-select d-flex flex-column gap-2">
+          <label class="radio-card" [class.selected]="settings.engine_mode === 'python'">
+            <input type="radio" name="engine" value="python" [(ngModel)]="settings.engine_mode">
+            <div class="radio-content">
+              <div class="title-row d-flex align-items-center gap-2 flex-wrap">
+                <strong>Moteur Python FastAPI (Recommandé)</strong>
+                <span class="badge-white">Serveur Local</span>
+              </div>
+              <p class="mb-0">Calculs avancés Dixon-Coles et simulations de Monte Carlo 10 000 matchs multithreadés.</p>
+            </div>
+          </label>
+
+          <label class="radio-card" [class.selected]="settings.engine_mode === 'standalone'">
+            <input type="radio" name="engine" value="standalone" [(ngModel)]="settings.engine_mode">
+            <div class="radio-content">
+              <div class="title-row d-flex align-items-center gap-2 flex-wrap">
+                <strong>Moteur Angular Client (Autonome)</strong>
+                <span class="badge-mono">100% In-Browser</span>
+              </div>
+              <p class="mb-0">Fonctionne intégralement dans le navigateur en TypeScript pur sans serveur externe.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Python URL and Test -->
+        @if (settings.engine_mode === 'python') {
+          <div class="python-server-box mt-3">
+            <label class="form-label text-secondary small mb-1">URL du Serveur Python :</label>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+              <input type="text" [(ngModel)]="settings.python_api_url" placeholder="Ex: http://votre-serveur:8001" class="font-mono flex-grow-1">
+              <button class="btn-secondary d-flex align-items-center justify-content-center gap-1 text-nowrap" (click)="testConnection()">
+                <app-icon name="refresh" [size]="14"></app-icon>
+                <span>{{ testStatus() === 'TESTING' ? 'Test...' : 'Tester Connexion' }}</span>
+              </button>
+            </div>
+
+            <!-- Dynamic indicator feedback -->
+            @if (testStatus() !== 'IDLE') {
+              <div class="test-feedback mt-2" [class.feedback-green]="testStatus() === 'SUCCESS'" [class.feedback-red]="testStatus() === 'ERROR'">
+                {{ testMessage() }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- APIs Keys Configuration (Bootstrap col-12 col-lg-6) -->
+    <div class="col-12 col-lg-6">
+      <div class="glass-panel s-card h-100">
+        <div class="s-card-header mb-3">
+          <h3 class="fs-5 fw-bold text-white mb-1">APIs Football Externes</h3>
+          <span class="sub text-secondary small">Synchronisez les cotes en temps réel et les résultats officiels</span>
+        </div>
+
+        <div class="form-fields d-flex flex-column gap-3">
+          <div class="field-group">
+            <label class="form-label text-secondary small mb-1">Football-Data.org Token (Optionnel) :</label>
+            <input type="password" [(ngModel)]="settings.football_data_api_key" placeholder="Ex: a8f7b3c2e1...">
+            <span class="hint text-muted small mt-1">Données officielles des championnats européens majeurs.</span>
+          </div>
+
+          <div class="field-group">
+            <label class="form-label text-secondary small mb-1">API-Football RapidAPI Key (Optionnel) :</label>
+            <input type="password" [(ngModel)]="settings.rapidapi_key" placeholder="Ex: 9b2d8e4f1a...">
+            <span class="hint text-muted small mt-1">Suivi des cotes temps réel des bookmakers.</span>
+          </div>
+
+          <div class="dataset-notice">
+            <span>Base de données locale intégrée pour la Premier League, La Liga, Ligue 1, Serie A et Bundesliga prête à l'emploi.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strategy & Risk Management with FCFA (Bootstrap col-12) -->
+    <div class="col-12">
+      <div class="glass-panel s-card">
+        <div class="s-card-header mb-3">
+          <h3 class="fs-5 fw-bold text-white mb-1">Gestion du Risque, Bankroll & Parité FCFA</h3>
+          <span class="sub text-secondary small">Ajustez les seuils mathématiques de sélection des paris (Cours de référence : 1 EUR = 655,957 FCFA)</span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-4 strat-col">
+            <label class="form-label text-secondary small mb-1">Sous Initial de Départ (FCFA) :</label>
+            <input type="number" [(ngModel)]="settings.bankroll_size_fcfa" min="100" step="500" class="font-mono w-100">
+            <span class="fcfa-capital-hint font-mono small mt-1">≈ {{ (settings.bankroll_size_fcfa / fcfaRate).toFixed(2) }} € (Parité 1 € = 655,957 FCFA)</span>
+          </div>
+
+          <div class="col-12 col-md-4 strat-col">
+            <label class="form-label text-secondary small mb-1">Fraction de Kelly :</label>
+            <select [(ngModel)]="settings.kelly_fraction" class="w-100">
+              <option [value]="0.25">Quart de Kelly (0.25) - Prudence recommandée</option>
+              <option [value]="0.50">Demi Kelly (0.50) - Croissance modérée</option>
+              <option [value]="1.00">Plein Kelly (1.00) - Risque élevé</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-4 strat-col">
+            <label class="form-label text-secondary small mb-1">Seuil d'Espérance Minimal (+EV) :</label>
+            <select [(ngModel)]="settings.min_ev_threshold" class="w-100">
+              <option [value]="0.02">+2% d'Espérance</option>
+              <option [value]="0.03">+3% d'Espérance (Équilibré)</option>
+              <option [value]="0.05">+5% d'Espérance (Sélectif)</option>
+              <option [value]="0.10">+10% d'Espérance (Strict)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4">
+          <button class="btn-primary d-flex align-items-center gap-2" (click)="saveSettings()">
+            <app-icon name="check" [size]="15"></app-icon>
+            <span>Enregistrer les Paramètres</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

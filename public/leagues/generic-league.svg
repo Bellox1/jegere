@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="genGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#9e9e9e"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#141419" stroke="#3f3f46" stroke-width="2.5"/>
+  <path d="M46 36 L74 36 L70 66 C68 76, 52 76, 50 66 Z" fill="url(#genGrad)"/>
+  <path d="M42 40 C36 46, 38 56, 48 58" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+  <path d="M78 40 C84 46, 82 56, 72 58" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+  <rect x="54" y="68" width="12" height="12" fill="url(#genGrad)"/>
+  <rect x="44" y="80" width="32" height="6" rx="3" fill="url(#genGrad)"/>
+  <circle cx="60" cy="22" r="4" fill="#ffd700"/>
+</svg>

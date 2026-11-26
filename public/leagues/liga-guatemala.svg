@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="gtSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4997d0"/>
+      <stop offset="100%" stop-color="#216597"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#09141f" stroke="#4997d0" stroke-width="2.5"/>
+  <!-- Guatemala Flag Shield: Sky Blue, White, Sky Blue -->
+  <path d="M28 26 L92 26 L92 64 C92 88, 60 102, 60 102 C60 102, 28 88, 28 64 Z" fill="#ffffff" stroke="#4997d0" stroke-width="3.5"/>
+  <path d="M30 28 L50 28 L50 82 C42 76, 36 68, 30 60 Z" fill="url(#gtSky)"/>
+  <path d="M70 28 L90 28 L90 60 C84 68, 78 76, 70 82 Z" fill="url(#gtSky)"/>
+  <!-- Central Golden Laurel & Soccer Emblem -->
+  <circle cx="60" cy="58" r="14" fill="#ffd54f" stroke="#216597" stroke-width="2"/>
+  <circle cx="60" cy="58" r="8" fill="#ffffff"/>
+  <polygon points="60,54 62,57 65,57 63,59 64,62 60,60 56,62 57,59 55,57 58,57" fill="#216597"/>
+</svg>

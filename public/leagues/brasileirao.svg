@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="brYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdf00"/>
+      <stop offset="100%" stop-color="#f5a623"/>
+    </linearGradient>
+    <linearGradient id="brGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#009c3b"/>
+      <stop offset="100%" stop-color="#006b28"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0b170e" stroke="#ffdf00" stroke-width="2.5"/>
+  <!-- Brazilian Shield -->
+  <path d="M28 26 L92 26 L92 64 C92 88, 60 102, 60 102 C60 102, 28 88, 28 64 Z" fill="url(#brGreen)" stroke="#ffffff" stroke-width="3"/>
+  <!-- Golden Diamond (Losango) -->
+  <polygon points="60,34 88,62 60,90 32,62" fill="url(#brYellow)"/>
+  <!-- Deep Blue Celestial Globe -->
+  <circle cx="60" cy="62" r="16" fill="#002776" stroke="#ffffff" stroke-width="2"/>
+  <!-- White Curved Ribbon & Star -->
+  <path d="M46 64 C52 58, 68 58, 74 64" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+  <circle cx="60" cy="54" r="2.5" fill="#ffffff"/>
+</svg>

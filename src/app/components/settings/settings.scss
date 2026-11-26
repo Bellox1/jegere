@@ -1,0 +1,156 @@
+.settings-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.s-card {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  background: #0f0f11;
+  border: 1px solid #27272a;
+  border-radius: 0.75rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+  background: #09090b;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: #52525b;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+  }
+}
+
+.strat-col {
+  display: flex;
+  flex-direction: column;
+
+  .fcfa-capital-hint {
+    color: #34d399;
+  }
+}
+
+.engine-mode-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+
+  .radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: #000000;
+    border: 1px solid #27272a;
+    border-radius: 0.5rem;
+    padding: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    input[type='radio'] {
+      margin-top: 0.25rem;
+      accent-color: #ffffff;
+    }
+
+    &.selected {
+      border-color: #ffffff;
+      background: #121212;
+    }
+
+    .radio-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+
+      .title-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        strong { color: #ffffff; font-size: 0.9rem; }
+      }
+
+      p {
+        font-size: 0.75rem;
+        color: #a1a1aa;
+        line-height: 1.35;
+      }
+    }
+  }
+}
+
+.python-server-box {
+  background: #000000;
+  border: 1px solid #27272a;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label {
+    font-size: 0.75rem;
+    color: #a1a1aa;
+    font-weight: 500;
+  }
+
+  .input-with-btn {
+    display: flex;
+    gap: 0.45rem;
+
+    input {
+      flex: 1;
+    }
+  }
+
+  /* Dynamic Indicator Feedback */
+  .test-feedback {
+    font-size: 0.75rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.35rem;
+
+    &.feedback-green {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    &.feedback-red {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+  }
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    label { font-size: 0.75rem; color: #a1a1aa; font-weight: 500; }
+    .hint { font-size: 0.68rem; color: #71717a; }
+  }
+
+  .dataset-notice {
+    background: #000000;
+    border: 1px solid #27272a;
+    padding: 0.65rem;
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    color: #d4d4d8;
+    line-height: 1.35;
+  }
+}

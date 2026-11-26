@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="colYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd116"/>
+      <stop offset="100%" stop-color="#e5b800"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#131006" stroke="#fcd116" stroke-width="2.5"/>
+  <!-- Colombian Shield with 50% Yellow, 25% Blue, 25% Red -->
+  <path d="M28 26 L92 26 L92 64 C92 88, 60 102, 60 102 C60 102, 28 88, 28 64 Z" fill="url(#colYellow)" stroke="#ffffff" stroke-width="3"/>
+  <path d="M30 62 L90 62 L90 76 L30 76 Z" fill="#003893"/>
+  <path d="M30 76 L90 76 C90 88, 60 100, 60 100 C60 100, 30 88, 30 76 Z" fill="#ce1126"/>
+  <!-- Center Football & Dimayor Stars -->
+  <circle cx="60" cy="46" r="14" fill="#ffffff" stroke="#003893" stroke-width="2.5"/>
+  <polygon points="60,39 62,44 67,44 63,47 65,52 60,49 55,52 57,47 53,44 58,44" fill="#ce1126"/>
+</svg>

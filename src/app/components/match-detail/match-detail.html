@@ -1,0 +1,260 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-container glass-panel" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <div class="m-title-group">
+        <span class="badge-mono">{{ fixture.league_info?.name }} • {{ fixture.date | date:'dd MMM yyyy' }} • {{ fixture.time || '18:45' }} (UTC+1)</span>
+        <h2>Rapport Analytique Dixon-Coles & Probabilités</h2>
+      </div>
+      <button class="btn-close" (click)="close.emit()" aria-label="Fermer">
+        <app-icon name="x" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Teams Face-Off Card (Bootstrap Row: Home & Away side-by-side on mobile, center underneath) -->
+      <div class="teams-faceoff row g-2 g-md-3 align-items-center">
+        <!-- Home Team (Top Left on Mobile, Left on Desktop) -->
+        <div class="col-6 col-lg-3 order-1 order-lg-1 team-side home text-center">
+          <img [src]="fixture.home_team?.logo" [alt]="fixture.home_team?.name" class="crest-large" (error)="onImgError($event, fixture.home_team?.name)">
+          <h3 class="team-heading">{{ fixture.home_team?.name }}</h3>
+          <div class="team-metrics-list">
+            <div class="m-item"><span>Note Elo :</span> <strong class="font-mono">{{ fixture.home_team?.elo }}</strong></div>
+            <div class="m-item"><span>Force Attaque :</span> <strong class="font-mono">{{ fixture.home_team?.attack }}x</strong></div>
+            <div class="m-item"><span>Solidité Défense :</span> <strong class="font-mono">{{ fixture.home_team?.defense }}x</strong></div>
+            <div class="m-item"><span>Clean Sheet :</span> <strong class="font-mono">{{ (fixture.home_team?.clean_sheet_rate || 0) * 100 }}%</strong></div>
+          </div>
+        </div>
+
+        <!-- Away Team (Top Right on Mobile, Right on Desktop) -->
+        <div class="col-6 col-lg-3 order-2 order-lg-3 team-side away text-center">
+          <img [src]="fixture.away_team?.logo" [alt]="fixture.away_team?.name" class="crest-large" (error)="onImgError($event, fixture.away_team?.name)">
+          <h3 class="team-heading">{{ fixture.away_team?.name }}</h3>
+          <div class="team-metrics-list">
+            <div class="m-item"><span>Note Elo :</span> <strong class="font-mono">{{ fixture.away_team?.elo }}</strong></div>
+            <div class="m-item"><span>Force Attaque :</span> <strong class="font-mono">{{ fixture.away_team?.attack }}x</strong></div>
+            <div class="m-item"><span>Solidité Défense :</span> <strong class="font-mono">{{ fixture.away_team?.defense }}x</strong></div>
+            <div class="m-item"><span>Clean Sheet :</span> <strong class="font-mono">{{ (fixture.away_team?.clean_sheet_rate || 0) * 100 }}%</strong></div>
+          </div>
+        </div>
+
+        <!-- Center Confrontation (Underneath on Mobile, Center on Desktop) -->
+        <div class="col-12 col-lg-6 order-3 order-lg-2 center-confrontation">
+          <div class="xg-duel">
+            <div class="xg-box home">
+              <span class="xg-val font-mono">{{ fixture.prediction?.expected_goals?.home_xg }}</span>
+              <span class="xg-title">xG Domicile</span>
+            </div>
+            <span class="vs-text">VS</span>
+            <div class="xg-box away">
+              <span class="xg-val font-mono">{{ fixture.prediction?.expected_goals?.away_xg }}</span>
+              <span class="xg-title">xG Extérieur</span>
+            </div>
+          </div>
+
+          <!-- Total Match xG -->
+          <div class="total-xg-badge">
+            xG Cumulé : <strong class="font-mono">{{ fixture.prediction?.expected_goals?.total_xg }} Buts</strong>
+          </div>
+
+          <!-- 1X2 Probabilities Gauge (Dynamic Indicators) -->
+          <div class="prob-1x2-gauge">
+            <div class="gauge-labels font-mono">
+              <span class="lbl-home">1: {{ fixture.prediction?.probabilities?.home_win }}%</span>
+              <span class="lbl-draw">N: {{ fixture.prediction?.probabilities?.draw }}%</span>
+              <span class="lbl-away">2: {{ fixture.prediction?.probabilities?.away_win }}%</span>
+            </div>
+            <div class="gauge-bar">
+              <div class="gauge-fill home" [style.width.%]="fixture.prediction?.probabilities?.home_win"></div>
+              <div class="gauge-fill draw" [style.width.%]="fixture.prediction?.probabilities?.draw"></div>
+              <div class="gauge-fill away" [style.width.%]="fixture.prediction?.probabilities?.away_win"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Analytics: Heatmap Matrix & Markets Breakdown -->
+      <div class="analytics-split">
+        <!-- Exact Score Heatmap (Dynamic Probability Gradient) -->
+        <div class="glass-panel analytics-card">
+          <div class="card-header">
+            <h4>Matrice de Chaleur des Scores (Dixon-Coles)</h4>
+            <span class="card-subtitle">Probabilité conjointe P(X=x, Y=y) corrigée du facteur tau</span>
+          </div>
+
+          <div class="heatmap-wrapper">
+            <div class="heatmap-axis-y">
+              <span>{{ fixture.home_team?.name }} (Dom)</span>
+            </div>
+            <div class="heatmap-grid-container">
+              <div class="heatmap-axis-x">
+                <span>{{ fixture.away_team?.name }} (Ext)</span>
+              </div>
+              <table class="heatmap-table">
+                <thead>
+                  <tr>
+                    <th>Dom \ Ext</th>
+                    <th>0 But</th>
+                    <th>1 But</th>
+                    <th>2 Buts</th>
+                    <th>3 Buts</th>
+                    <th>4+ Buts</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of fixture.prediction?.heatmap_matrix; track $index; let hGoals = $index) {
+                    <tr>
+                      <td class="row-header">{{ hGoals }}</td>
+                      @for (cellProb of row; track $index; let aGoals = $index) {
+                        <!-- Dynamic Indicator Gradient -->
+                        <td class="heatmap-cell"
+                            [style.backgroundColor]="getHeatmapColor(cellProb)"
+                            [class.text-black-force]="isHighProb(cellProb)">
+                          <span class="cell-score">{{ hGoals }}-{{ aGoals }}</span>
+                          <span class="cell-prob font-mono">{{ cellProb }}%</span>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Top Most Probable Scorelines -->
+          <div class="top-scores-row">
+            <span class="top-lbl">Scores les plus probables :</span>
+            @for (sc of fixture.prediction?.top_scores?.slice(0, 4); track sc.score) {
+              <div class="score-badge">
+                <strong>{{ sc.score }}</strong>
+                <span class="font-mono">{{ sc.probability }}%</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Betting Markets & Probabilities -->
+        <div class="glass-panel analytics-card">
+          <div class="card-header">
+            <h4>Marchés Alternatifs & Cotes Justes</h4>
+            <span class="card-subtitle">Comparatif probabilités calculées vs cotes de marché</span>
+          </div>
+
+          <div class="markets-list">
+            <!-- Over/Under 2.5 -->
+            <div class="market-row">
+              <span class="m-name">Plus / Moins de 2.5 Buts</span>
+              <div class="m-opts">
+                <div class="m-opt">
+                  <span>+2.5 : <strong class="font-mono">{{ fixture.prediction?.probabilities?.over_25 }}%</strong></span>
+                  <span class="opt-odd font-mono">Cote: {{ fixture.odds.over25 }} (Juste: {{ fixture.prediction?.fair_odds?.over_25 }})</span>
+                </div>
+                <div class="m-opt">
+                  <span>-2.5 : <strong class="font-mono">{{ fixture.prediction?.probabilities?.under_25 }}%</strong></span>
+                  <span class="opt-odd font-mono">Cote: {{ fixture.odds.under25 }} (Juste: {{ fixture.prediction?.fair_odds?.under_25 }})</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BTTS -->
+            <div class="market-row">
+              <span class="m-name">Les Deux Équipes Marquent (BTTS)</span>
+              <div class="m-opts">
+                <div class="m-opt">
+                  <span>Oui : <strong class="font-mono">{{ fixture.prediction?.probabilities?.btts_yes }}%</strong></span>
+                  <span class="opt-odd font-mono">Cote: {{ fixture.odds.btts_yes }} (Juste: {{ fixture.prediction?.fair_odds?.btts_yes }})</span>
+                </div>
+                <div class="m-opt">
+                  <span>Non : <strong class="font-mono">{{ fixture.prediction?.probabilities?.btts_no }}%</strong></span>
+                  <span class="opt-odd font-mono">Cote: {{ fixture.odds.btts_no }} (Juste: {{ fixture.prediction?.fair_odds?.btts_no }})</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Double Chance -->
+            <div class="market-row">
+              <span class="m-name">Double Chance</span>
+              <div class="m-opts three-cols">
+                <div class="m-opt"><span>1X : <strong class="font-mono">{{ fixture.prediction?.probabilities?.double_chance_1x }}%</strong></span></div>
+                <div class="m-opt"><span>12 : <strong class="font-mono">{{ fixture.prediction?.probabilities?.double_chance_12 }}%</strong></span></div>
+                <div class="m-opt"><span>X2 : <strong class="font-mono">{{ fixture.prediction?.probabilities?.double_chance_x2 }}%</strong></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value Bets Section (Dynamic Indicator with FCFA) -->
+          @if (fixture.value_bets && fixture.value_bets.length > 0) {
+            <div class="value-bet-highlight">
+              <div class="vb-top">
+                <span class="vb-badge">Cote en anomalie (+EV)</span>
+                <span class="vb-conf">Confiance : {{ fixture.value_bets[0].confidence }}</span>
+              </div>
+              <div class="vb-content-row">
+                <div class="vb-text-group">
+                  <h5 class="vb-selection">{{ fixture.value_bets[0].selection }}</h5>
+                  <div class="vb-sub font-mono">
+                    Cote: <strong>{{ fixture.value_bets[0].bookmaker_odd }}</strong> |
+                    Juste: <strong>{{ fixture.value_bets[0].fair_odd }}</strong> |
+                    <span class="val-green-text font-bold">+{{ fixture.value_bets[0].expected_value_pct }}% EV</span>
+                  </div>
+                  <!-- FCFA conversion -->
+                  <div class="vb-fcfa-hint font-mono">
+                    Mise : <strong>{{ getRecommendedStakeFcfa(fixture.value_bets[0]) | number }} FCFA</strong> (≈ {{ (getRecommendedStakeFcfa(fixture.value_bets[0]) / fcfaRate) | number:'1.2-2' }} €)
+                  </div>
+                </div>
+                <div class="ai-covered-pill font-mono">
+                  <span class="indicator-dot online pulse-dot"></span>
+                  <app-icon name="zap" [size]="13"></app-icon>
+                  <span>Couvert en Auto par l'IA (1X2)</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Monte Carlo Simulator Section -->
+      <div class="glass-panel mc-section">
+        <div class="mc-header">
+          <div>
+            <h4>Simulation Stochastique de Monte Carlo (10 000 Matchs)</h4>
+            <span class="card-subtitle">Intègre la variance en match, cartons rouges et fatigue</span>
+          </div>
+          <button class="btn-secondary" [disabled]="isSimulating()" (click)="runMonteCarlo()">
+            <app-icon name="refresh" [size]="14"></app-icon>
+            <span>{{ isSimulating() ? 'Calcul en cours...' : 'Relancer 10 000 Matchs' }}</span>
+          </button>
+        </div>
+
+        @if (mcResult(); as mc) {
+          <div class="mc-grid">
+            <div class="mc-kpi">
+              <span class="kpi-lbl">Victoires {{ fixture.home_team?.name }}</span>
+              <span class="kpi-val font-mono val-green-text">{{ mc.probabilities.home_win }}%</span>
+            </div>
+            <div class="mc-kpi">
+              <span class="kpi-lbl">Matchs Nuls</span>
+              <span class="kpi-val font-mono">{{ mc.probabilities.draw }}%</span>
+            </div>
+            <div class="mc-kpi">
+              <span class="kpi-lbl">Victoires {{ fixture.away_team?.name }}</span>
+              <span class="kpi-val font-mono val-red-text">{{ mc.probabilities.away_win }}%</span>
+            </div>
+            <div class="mc-kpi">
+              <span class="kpi-lbl">Moyenne Buts / Match</span>
+              <span class="kpi-val font-mono">{{ mc.stats.avg_total_goals }}</span>
+            </div>
+            <div class="mc-kpi">
+              <span class="kpi-lbl">Corners Projetés</span>
+              <span class="kpi-val font-mono">{{ mc.stats.avg_corners }}</span>
+            </div>
+            <div class="mc-kpi">
+              <span class="kpi-lbl">Cartons Jaunes Projetés</span>
+              <span class="kpi-val font-mono">{{ mc.stats.avg_yellow_cards }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

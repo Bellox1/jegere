@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="u17Gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe082"/>
+      <stop offset="100%" stop-color="#ffb300"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#081426" stroke="#ffe082" stroke-width="2.5"/>
+  <!-- Golden Trophy Wings -->
+  <path d="M42 36 C34 44, 36 60, 48 64" stroke="url(#u17Gold)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M78 36 C86 44, 84 60, 72 64" stroke="url(#u17Gold)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- Cup Center -->
+  <path d="M47 32 L73 32 L69 66 C67 76, 53 76, 51 66 Z" fill="url(#u17Gold)"/>
+  <circle cx="60" cy="46" r="9" fill="#081426" stroke="#ffffff" stroke-width="2"/>
+  <rect x="56" y="68" width="8" height="12" fill="url(#u17Gold)"/>
+  <rect x="44" y="80" width="32" height="7" rx="3.5" fill="url(#u17Gold)"/>
+  <!-- Youth Stars -->
+  <polygon points="60,18 62,23 67,23 63,26 65,31 60,28 55,31 57,26 53,23 58,23" fill="#ffffff"/>
+  <polygon points="44,24 45,27 48,27 46,29 47,32 44,30 41,32 42,29 40,27 43,27" fill="#ffe082"/>
+  <polygon points="76,24 77,27 80,27 78,29 79,32 76,30 73,32 74,29 72,27 75,27" fill="#ffe082"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="ruGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f9d423"/>
+      <stop offset="100%" stop-color="#ff4e50"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0e111a" stroke="#d52b1e" stroke-width="2.5"/>
+  <!-- Russian Shield with Tricolor Stripes -->
+  <path d="M30 26 L90 26 L90 66 C90 88, 60 102, 60 102 C60 102, 30 88, 30 66 Z" fill="#ffffff" stroke="#f9d423" stroke-width="3.5"/>
+  <!-- White, Blue, Red Bands inside Shield -->
+  <path d="M32 46 L88 46 L88 68 L32 68 Z" fill="#0039a6"/>
+  <path d="M32 68 L88 68 C88 86, 60 99, 60 99 C60 99, 32 86, 32 68 Z" fill="#d52b1e"/>
+  <!-- Golden Double Eagle Silhouette & Ball -->
+  <circle cx="60" cy="56" r="14" fill="url(#ruGold)" stroke="#ffffff" stroke-width="2"/>
+  <polygon points="60,46 64,54 73,54 66,59 69,67 60,62 51,67 54,59 47,54 56,54" fill="#ffffff"/>
+</svg>

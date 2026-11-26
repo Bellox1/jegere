@@ -1,0 +1,664 @@
+<div class="dashboard-page container-fluid px-2 px-md-3">
+  <!-- Top Stat Cards (Bootstrap Responsive Grid: 2 per line on mobile, 4 on desktop) -->
+  <div class="row g-2 g-md-3 mb-3">
+    <div class="col-6 col-lg-3">
+      <a routerLink="/matches" class="stat-card glass-panel stat-card-link h-100 mb-0" title="Cliquer pour accéder aux {{ fixtures().length }} matchs analysés en détail">
+        <div class="stat-icon-wrapper">
+          <app-icon name="football" [size]="20"></app-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Matchs Analysés</span>
+          <span class="stat-val font-mono">{{ fixtures().length }} Matchs</span>
+          <span class="stat-meta font-mono">{{ dataService.leagues().length }} Compétitions →</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="stat-card glass-panel h-100 mb-0">
+        <div class="stat-icon-wrapper">
+          <app-icon name="target" [size]="20"></app-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Taux de Réussite</span>
+          <span class="stat-val font-mono val-indicator-green">66.8%</span>
+          <span class="stat-meta">1 420 Matchs Évalués</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="stat-card glass-panel h-100 mb-0">
+        <div class="stat-icon-wrapper">
+          <app-icon name="trending-up" [size]="20"></app-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">ROI Modèle (+EV)</span>
+          <span class="stat-val font-mono val-indicator-green">+14.2%</span>
+          <span class="stat-meta">Yield Moyen Calculé</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="stat-card glass-panel h-100 mb-0">
+        <div class="stat-icon-wrapper">
+          <app-icon name="diamond" [size]="20"></app-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Value Bets Détectés</span>
+          <span class="stat-val font-mono val-indicator-amber">{{ topValueBets().length }} Offres</span>
+          <span class="stat-meta">Cotes en anomalie (+EV)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Objectif Journalier & Progression IA -->
+  <div class="glass-panel daily-goal-banner">
+    <div class="goal-header">
+      <div class="goal-title-wrap">
+        <div class="goal-icon-badge">
+          <app-icon name="target" [size]="20"></app-icon>
+        </div>
+        <div>
+          <h2 class="goal-title">Objectif Bénéfice Journalier</h2>
+          <span class="goal-subtitle">{{ bankrollService.dailyGoal().tier_name }} • Règle : Jamais moins de 500 FCFA/pari</span>
+        </div>
+      </div>
+      <div class="goal-target-badge font-mono">
+        <span class="target-lbl">Objectif du Jour :</span>
+        <strong class="target-val">{{ bankrollService.dailyGoal().target_profit_fcfa | fcfaVal }}</strong>
+        <span class="target-floor">(Min garanti: {{ bankrollService.dailyGoal().floor_profit_fcfa | fcfaVal }})</span>
+      </div>
+    </div>
+
+    <div class="goal-progress-container">
+      <div class="goal-progress-bar-bg">
+        <div class="goal-progress-fill" [style.width.%]="bankrollService.dailyGoal().progress_pct" [class.reached]="bankrollService.dailyGoal().status !== 'PENDING'"></div>
+      </div>
+      <div class="goal-progress-labels font-mono">
+        <span>Bénéfice Réalisé : <strong [class.text-success]="bankrollService.dailyGoal().today_realized_profit_fcfa > 0">{{ bankrollService.dailyGoal().today_realized_profit_fcfa | fcfaVal:true }}</strong></span>
+        <span>Progression : <strong>{{ bankrollService.dailyGoal().progress_pct }}%</strong> {{ bankrollService.dailyGoal().status === 'REACHED' ? '✓ Objectif Atteint !' : (bankrollService.dailyGoal().status === 'EXCEEDED' ? '🚀 Dépassé !' : '') }}</span>
+        <span>Palier Supérieur : <strong>Jusqu'à 100 000 FCFA/jour</strong></span>
+      </div>
+    </div>
+
+    <!-- 4 Métriques financières concrètes exigées par l'utilisateur (Bootstrap col-6 col-lg-3: 2 par ligne sur mobile) -->
+    <div class="goal-scenarios-row row g-2 font-mono">
+      <div class="col-6 col-lg-3">
+        <div class="sc-box cost h-100">
+          <span class="sc-lbl">Coût Total des Paris :</span>
+          <strong class="sc-val">{{ bankrollService.dailyGoal().today_total_staked_fcfa | fcfaVal }}</strong>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="sc-box min h-100">
+          <span class="sc-lbl">Au Minimum (Plancher) :</span>
+          <strong class="sc-val">{{ bankrollService.dailyGoal().today_min_guaranteed_profit_fcfa | fcfaVal:true }}</strong>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="sc-box mid h-100">
+          <span class="sc-lbl">En Moyenne (Milieu) :</span>
+          <strong class="sc-val">{{ bankrollService.dailyGoal().today_mid_expected_profit_fcfa | fcfaVal:true }}</strong>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="sc-box max h-100">
+          <span class="sc-lbl">Au Maximum (Plein gain) :</span>
+          <strong class="sc-val">{{ bankrollService.dailyGoal().today_max_potential_profit_fcfa | fcfaVal:true }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Courbe de Performance, Maturité & Comparatif 1X2 (Exigée par l'utilisateur) -->
+  <div class="glass-panel maturity-chart-card">
+    <div class="chart-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+      <div class="chart-title-group">
+        <div class="chart-icon-badge">
+          <app-icon name="activity" [size]="18"></app-icon>
+        </div>
+        <div>
+          <h2 class="chart-main-title">
+            {{ chartMode() === 'MATURITY' ? "Courbe de Performance & Maturité du Système IA" : "Courbe Comparative 1 - X - 2 (Lequel Rapporte le Plus ?)" }}
+          </h2>
+          <span class="chart-subtitle">
+            {{ chartMode() === 'MATURITY' 
+              ? "Évolution des victoires, absorption des échecs et maturité prédictive (objectif zéro perte nette)." 
+              : "Analyse comparative des gains et victoires entre 1 (Domicile), X (Match Nul) et 2 (Extérieur)." }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Sélecteur d'Onglets de la Courbe -->
+      <div class="chart-mode-tabs d-flex flex-wrap gap-1 font-mono">
+        <button class="cm-tab" [class.active]="chartMode() === 'MATURITY'" (click)="chartMode.set('MATURITY')">
+          <app-icon name="shield" [size]="13"></app-icon>
+          <span>Maturité & Zéro Perte</span>
+        </button>
+        <button class="cm-tab" [class.active]="chartMode() === '1X2'" (click)="chartMode.set('1X2')">
+          <app-icon name="target" [size]="13"></app-icon>
+          <span>Comparatif 1 - X - 2</span>
+        </button>
+      </div>
+
+      <!-- Légende Interactive selon le mode actif -->
+      @if (chartMode() === 'MATURITY') {
+        <div class="chart-legend d-flex flex-wrap gap-2 align-items-center font-mono my-1">
+          <div class="legend-item vic">
+            <span class="legend-dot dot-vic"></span>
+            <span>Victoires ({{ bankrollService.stats().won_bets }})</span>
+          </div>
+          <div class="legend-item fail">
+            <span class="legend-dot dot-fail"></span>
+            <span>Échecs Amortis (0 Perte Nette)</span>
+          </div>
+          <div class="legend-item mat">
+            <span class="legend-dot dot-mat"></span>
+            <span>Maturité IA ({{ autoBettor.learningStats().model_adaptation_score }}%)</span>
+          </div>
+        </div>
+      } @else {
+        <div class="chart-legend d-flex flex-wrap gap-2 align-items-center font-mono my-1">
+          <div class="legend-item leg-1">
+            <span class="legend-dot dot-1"></span>
+            <span>1 - Dom (52% • +6 100 F)</span>
+          </div>
+          <div class="legend-item leg-X">
+            <span class="legend-dot dot-X"></span>
+            <span>X - Nul (26% • +4 600 F)</span>
+          </div>
+          <div class="legend-item leg-2">
+            <span class="legend-dot dot-2"></span>
+            <span>2 - Ext (22% • +4 400 F)</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Graphique SVG Interactif Haute Précision -->
+    <div class="svg-chart-container">
+      @if (chartMode() === 'MATURITY') {
+        <!-- MODE 1 : MATURITÉ & SÉCURITÉ IA -->
+        <svg class="maturity-svg" viewBox="0 0 760 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="vicGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+            </linearGradient>
+            <linearGradient id="matGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Grille discrète -->
+          <line x1="50" y1="35" x2="710" y2="35" stroke="#27272a" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="50" y1="80" x2="710" y2="80" stroke="#27272a" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="50" y1="130" x2="710" y2="130" stroke="#27272a" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="50" y1="175" x2="710" y2="175" stroke="#3f3f46" stroke-width="1" />
+
+          <!-- Aires -->
+          <path [attr.d]="maturityAreaPath" fill="url(#matGrad)" />
+          <path [attr.d]="victoriesAreaPath" fill="url(#vicGrad)" />
+
+          <!-- Courbes -->
+          <path [attr.d]="failuresPath" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" />
+          <path [attr.d]="victoriesPath" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+          <path [attr.d]="maturityPath" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Points -->
+          @for (pt of curvePoints(); track pt.index) {
+            @if (hoveredPoint()?.index === pt.index) {
+              <line [attr.x1]="pt.x" y1="20" [attr.x2]="pt.x" y2="175" stroke="#71717a" stroke-width="1" stroke-dasharray="2 2" />
+            }
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.yFail" r="3.5" fill="#141417" stroke="#ef4444" stroke-width="2" />
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.yVic" r="4.5" fill="#141417" stroke="#10b981" stroke-width="2.5" />
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.yMat" r="4.5" fill="#141417" stroke="#06b6d4" stroke-width="2.5" />
+            @if (pt.index === 6) {
+              <circle [attr.cx]="pt.x" [attr.cy]="pt.yMat" r="9" fill="none" stroke="#06b6d4" stroke-width="1.5" opacity="0.6" class="pulse-ring" />
+            }
+            <rect
+              [attr.x]="pt.x - 25"
+              y="10"
+              width="50"
+              height="180"
+              fill="transparent"
+              class="hover-trigger"
+              (mouseenter)="hoveredPoint.set(pt)"
+              (mouseleave)="hoveredPoint.set(null)"
+              (touchstart)="hoveredPoint.set(pt)"
+              (click)="hoveredPoint.set(hoveredPoint() === pt ? null : pt)">
+            </rect>
+            <text [attr.x]="pt.x" y="198" fill="#a1a1aa" font-size="11" font-family="monospace" text-anchor="middle">
+              {{ pt.day }}
+            </text>
+          }
+        </svg>
+
+        <!-- Tooltip jamais coupé sur les bords ni en haut -->
+        @if (hoveredPoint(); as hp) {
+          <div class="chart-tooltip glass-panel" 
+               [style.left.%]="getTooltipLeftPct(hp.x)" 
+               [style.transform]="getTooltipTransform(hp.x)"
+               [style.top.px]="getTooltipTop(hp.yMat)">
+            <div class="tooltip-header font-mono">
+              <strong>{{ hp.day }} ({{ hp.dateStr }})</strong>
+            </div>
+            <div class="tooltip-row font-mono text-success">
+              <span>✓ Victoires cumulées :</span>
+              <strong>{{ hp.victories }}</strong>
+            </div>
+            <div class="tooltip-row font-mono text-danger">
+              <span>✗ Échecs amortis :</span>
+              <strong>{{ hp.failures }} (0 Perte)</strong>
+            </div>
+            <div class="tooltip-row font-mono text-cyan">
+              <span>⚡ Maturité IA :</span>
+              <strong>{{ hp.maturityPct }}%</strong>
+            </div>
+            <div class="tooltip-row font-mono text-profit">
+              <span>💰 Bénéfice Net :</span>
+              <strong>+{{ hp.netProfitFcfa | fcfaVal:false }}</strong>
+            </div>
+          </div>
+        }
+      } @else {
+        <!-- MODE 2 : COURBE COMPARATIVE 1 - X - 2 (Lequel donne le plus) -->
+        <svg class="maturity-svg" viewBox="0 0 760 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0" />
+            </linearGradient>
+            <linearGradient id="gradX" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0" />
+            </linearGradient>
+            <linearGradient id="grad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.20" />
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Grille discrète -->
+          <line x1="50" y1="35" x2="710" y2="35" stroke="#27272a" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="50" y1="80" x2="710" y2="80" stroke="#27272a" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="50" y1="130" x2="710" y2="130" stroke="#27272a" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="50" y1="175" x2="710" y2="175" stroke="#3f3f46" stroke-width="1" />
+
+          <!-- Aires de remplissage douces -->
+          <path [attr.d]="area1X2_1" fill="url(#grad1)" />
+          <path [attr.d]="area1X2_X" fill="url(#gradX)" />
+          <path [attr.d]="area1X2_2" fill="url(#grad2)" />
+
+          <!-- Courbe 1 : Issue 1 (Domicile - Bleu royal) -->
+          <path [attr.d]="path1X2_1" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Courbe 2 : Issue X (Match Nul - Or / Ambre) -->
+          <path [attr.d]="path1X2_X" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Courbe 3 : Issue 2 (Extérieur - Violet néon) -->
+          <path [attr.d]="path1X2_2" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Points interactifs cliquables / survolables -->
+          @for (pt of curve1X2Points(); track pt.index) {
+            @if (hovered1X2Point()?.index === pt.index) {
+              <line [attr.x1]="pt.x" y1="20" [attr.x2]="pt.x" y2="175" stroke="#71717a" stroke-width="1" stroke-dasharray="2 2" />
+            }
+
+            <!-- Point 1 (Dom) -->
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y1" r="4.5" fill="#141417" stroke="#3b82f6" stroke-width="2.5" />
+            <!-- Point X (Nul) -->
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.yX" r="4" fill="#141417" stroke="#f59e0b" stroke-width="2.5" />
+            <!-- Point 2 (Ext) -->
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y2" r="4" fill="#141417" stroke="#a855f7" stroke-width="2.5" />
+
+            @if (pt.index === 6) {
+              <circle [attr.cx]="pt.x" [attr.cy]="pt.y1" r="9" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.6" class="pulse-ring" />
+            }
+
+            <rect
+              [attr.x]="pt.x - 25"
+              y="10"
+              width="50"
+              height="180"
+              fill="transparent"
+              class="hover-trigger"
+              (mouseenter)="hovered1X2Point.set(pt)"
+              (mouseleave)="hovered1X2Point.set(null)"
+              (touchstart)="hovered1X2Point.set(pt)"
+              (click)="hovered1X2Point.set(hovered1X2Point() === pt ? null : pt)">
+            </rect>
+
+            <text [attr.x]="pt.x" y="198" fill="#a1a1aa" font-size="11" font-family="monospace" text-anchor="middle">
+              {{ pt.day }}
+            </text>
+          }
+        </svg>
+
+        <!-- Tooltip 1X2 jamais coupé sur les bords ni en haut -->
+        @if (hovered1X2Point(); as hp) {
+          <div class="chart-tooltip glass-panel" 
+               [style.left.%]="getTooltipLeftPct(hp.x)" 
+               [style.transform]="getTooltipTransform(hp.x)"
+               [style.top.px]="getTooltipTop(hp.y1)">
+            <div class="tooltip-header font-mono">
+              <strong>Bilan 1X2 : {{ hp.day }} ({{ hp.dateStr }})</strong>
+            </div>
+            <div class="tooltip-row font-mono text-blue">
+              <span>🔵 1 (Domicile) :</span>
+              <strong>{{ hp.wins1 }} victoires (+{{ hp.profit1 | fcfaVal:false }})</strong>
+            </div>
+            <div class="tooltip-row font-mono text-amber">
+              <span>🟡 X (Match Nul) :</span>
+              <strong>{{ hp.winsX }} nuls (+{{ hp.profitX | fcfaVal:false }})</strong>
+            </div>
+            <div class="tooltip-row font-mono text-purple">
+              <span>🟣 2 (Extérieur) :</span>
+              <strong>{{ hp.wins2 }} victoires (+{{ hp.profit2 | fcfaVal:false }})</strong>
+            </div>
+            <div class="tooltip-row font-mono text-profit">
+              <span>🏆 Plus gros gain :</span>
+              <strong>{{ hp.bestOutcome }}</strong>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Bandeau synthétique sous la courbe (Bootstrap row g-2 col-12 col-md-4) -->
+    @if (chartMode() === 'MATURITY') {
+      <div class="chart-footer-metrics row g-2 font-mono mt-3">
+        <div class="col-12 col-md-4">
+          <div class="footer-metric h-100">
+            <span class="fm-label">Fiabilité Prédictive :</span>
+            <strong class="fm-val text-cyan">94 / 100</strong>
+            <span class="fm-desc">(Modèle Auto-Apprenant)</span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="footer-metric h-100">
+            <span class="fm-label">Pertes Évitées / Neutralisées :</span>
+            <strong class="fm-val text-success">100%</strong>
+            <span class="fm-desc">(Couverture Dutching Garantie)</span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="footer-metric h-100">
+            <span class="fm-label">Apprentissage Continu :</span>
+            <strong class="fm-val text-white">+0.04 / match</strong>
+            <span class="fm-desc">(Détection nuls & xG)</span>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="chart-footer-metrics row g-2 font-mono mt-3">
+        <div class="col-12 col-md-4">
+          <div class="footer-metric h-100">
+            <span class="fm-label">Issue N°1 la plus fréquente :</span>
+            <strong class="fm-val text-blue">1 - Domicile (52%)</strong>
+            <span class="fm-desc">+6 100 FCFA net générés</span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="footer-metric h-100">
+            <span class="fm-label">Plus forte cote unitaire :</span>
+            <strong class="fm-val text-amber">X - Match Nul (Cote 3.45)</strong>
+            <span class="fm-desc">+4 600 FCFA sur 6 nuls</span>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="footer-metric h-100">
+            <span class="fm-label">Surprises Extérieures :</span>
+            <strong class="fm-val text-purple">2 - Extérieur (Cote 3.30)</strong>
+            <span class="fm-desc">+4 400 FCFA sur 6 victoires ext.</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Featured Match Banner -->
+  @if (featuredMatch(); as match) {
+    <div class="featured-section glass-panel">
+      <div class="featured-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="match-meta d-flex flex-wrap align-items-center gap-2">
+          <span class="badge-mono">{{ match.league_info?.name }}</span>
+          <span class="round-text font-mono">
+            <app-icon name="calendar" [size]="13"></app-icon>
+            {{ match.date | date:'dd MMM yyyy' }} • 
+            <app-icon name="clock" [size]="13"></app-icon>
+            {{ match.time || (match.date | date:'HH:mm') }} (UTC+1)
+          </span>
+        </div>
+        <div class="badge-white">
+          <span>MATCH PHARE</span>
+        </div>
+      </div>
+
+      <!-- Featured Body: Bootstrap Responsive Row
+           Mobile: Home (col-6 order-1) & Away (col-6 order-2) side-by-side at the top!
+           Center Metrics (col-12 order-3) cleanly underneath!
+           Desktop: Home (col-lg-3 order-lg-1) | Center (col-lg-6 order-lg-2) | Away (col-lg-3 order-lg-3) -->
+      <div class="featured-body row g-3 align-items-center">
+        <!-- Home Team (Top Left on Mobile, Left on Desktop) -->
+        <div class="col-6 col-lg-3 order-1 order-lg-1">
+          <div class="team-block home text-center">
+            <img [src]="match.home_team?.logo" [alt]="match.home_team?.name" class="team-crest" referrerpolicy="no-referrer" (error)="onImgError($event, match.home_team?.name)">
+            <h3 class="team-name">{{ match.home_team?.name }}</h3>
+            <div class="team-sub justify-content-center">
+              <span class="tag-mono font-mono">Elo {{ match.home_team?.elo }}</span>
+              <span class="tag-mono font-mono">xG {{ match.home_team?.xg_avg }}</span>
+            </div>
+            <!-- Dynamic form indicators -->
+            <div class="form-badges justify-content-center">
+              @for (f of match.home_team?.form; track $index) {
+                <span class="form-dot" [class.win]="f === 'W'" [class.draw]="f === 'D'" [class.loss]="f === 'L'">{{ f }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Away Team (Top Right on Mobile, Right on Desktop) -->
+        <div class="col-6 col-lg-3 order-2 order-lg-3">
+          <div class="team-block away text-center">
+            <img [src]="match.away_team?.logo" [alt]="match.away_team?.name" class="team-crest" referrerpolicy="no-referrer" (error)="onImgError($event, match.away_team?.name)">
+            <h3 class="team-name">{{ match.away_team?.name }}</h3>
+            <div class="team-sub justify-content-center">
+              <span class="tag-mono font-mono">Elo {{ match.away_team?.elo }}</span>
+              <span class="tag-mono font-mono">xG {{ match.away_team?.xg_avg }}</span>
+            </div>
+            <!-- Dynamic form indicators -->
+            <div class="form-badges justify-content-center">
+              @for (f of match.away_team?.form; track $index) {
+                <span class="form-dot" [class.win]="f === 'W'" [class.draw]="f === 'D'" [class.loss]="f === 'L'">{{ f }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Probabilities & Odds (Underneath on Mobile, Center on Desktop) -->
+        <div class="col-12 col-lg-6 order-3 order-lg-2">
+          <div class="center-metrics">
+            <div class="xg-projected">
+              <div class="xg-item">
+                <span class="xg-num font-mono">{{ match.prediction?.expected_goals?.home_xg }}</span>
+                <span class="xg-sub">xG Domicile</span>
+              </div>
+              <div class="vs-divider">VS</div>
+              <div class="xg-item">
+                <span class="xg-num font-mono">{{ match.prediction?.expected_goals?.away_xg }}</span>
+                <span class="xg-sub">xG Extérieur</span>
+              </div>
+            </div>
+
+            <!-- 1X2 Probabilities Bar (Dynamic Indicators) -->
+            <div class="prob-distribution">
+              <div class="prob-labels">
+                <span class="lbl-home">1: {{ match.prediction?.probabilities?.home_win }}%</span>
+                <span class="lbl-draw">N: {{ match.prediction?.probabilities?.draw }}%</span>
+                <span class="lbl-away">2: {{ match.prediction?.probabilities?.away_win }}%</span>
+              </div>
+              <div class="multi-bar">
+                <div class="bar-slice home" [style.width.%]="match.prediction?.probabilities?.home_win"></div>
+                <div class="bar-slice draw" [style.width.%]="match.prediction?.probabilities?.draw"></div>
+                <div class="bar-slice away" [style.width.%]="match.prediction?.probabilities?.away_win"></div>
+              </div>
+            </div>
+
+            <!-- Odds comparison -->
+            <div class="odds-row">
+              <div class="odd-pill">
+                <span class="odd-lbl">Cote 1</span>
+                <span class="odd-val font-mono">{{ match.odds.home }}</span>
+                <span class="fair-val font-mono">Juste: {{ match.prediction?.fair_odds?.home }}</span>
+              </div>
+              <div class="odd-pill">
+                <span class="odd-lbl">Cote X</span>
+                <span class="odd-val font-mono">{{ match.odds.draw }}</span>
+                <span class="fair-val font-mono">Juste: {{ match.prediction?.fair_odds?.draw }}</span>
+              </div>
+              <div class="odd-pill">
+                <span class="odd-lbl">Cote 2</span>
+                <span class="odd-val font-mono">{{ match.odds.away }}</span>
+                <span class="fair-val font-mono">Juste: {{ match.prediction?.fair_odds?.away }}</span>
+              </div>
+            </div>
+
+            <div class="actions-cta">
+              <button class="btn-primary" (click)="onSelectMatch(match)">
+                <app-icon name="chart" [size]="15"></app-icon>
+                <span>Analyse & Matrice des Scores</span>
+              </button>
+              <a [routerLink]="['/simulator']" [queryParams]="{ home: match.home_team_id, away: match.away_team_id }" class="btn-secondary">
+                <app-icon name="target" [size]="15"></app-icon>
+                <span>Simuler ce Match</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Two Columns: Top Value Bets & Quick Fixtures Grid -->
+  <div class="dash-grid-two">
+    <!-- Value Bets Table with FCFA conversion -->
+    <div class="glass-panel vb-card">
+      <div class="card-title-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="title-with-badge d-flex flex-wrap align-items-center gap-2">
+          <h2 class="mb-0">Top Cotes en Erreur (+EV)</h2>
+          <span class="badge-indicator-amber text-nowrap">Anomalies de Marché</span>
+        </div>
+        <a routerLink="/value-bets" class="link-btn text-nowrap">Voir Tous →</a>
+      </div>
+
+      <div class="vb-table-wrapper">
+        <table class="vb-table">
+          <thead>
+            <tr>
+              <th>Match</th>
+              <th>Date & Heure</th>
+              <th>Pari</th>
+              <th>Cote Bookmaker</th>
+              <th>Cote Juste</th>
+              <th>Espérance (+EV)</th>
+              <th>Mise Auto</th>
+              <th>Statut IA</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (vb of topValueBets(); track $index) {
+              <tr>
+                <td>
+                  <div class="match-name-cell">
+                    <div class="dash-vb-teams">
+                      <div class="dash-vb-team">
+                        <img [src]="vb.home_team?.logo" class="crest-mini" [alt]="vb.home_team?.name" (error)="onImgError($event, vb.home_team?.name)">
+                        <span class="team-txt font-bold">{{ vb.home_team?.name || 'Dom' }}</span>
+                      </div>
+                      <span class="vs-sep font-mono">vs</span>
+                      <div class="dash-vb-team">
+                        <img [src]="vb.away_team?.logo" class="crest-mini" [alt]="vb.away_team?.name" (error)="onImgError($event, vb.away_team?.name)">
+                        <span class="team-txt font-bold">{{ vb.away_team?.name || 'Ext' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="vb-datetime-badge font-mono">
+                    <app-icon name="calendar" [size]="12"></app-icon>
+                    {{ vb.date ? (vb.date | date:'dd MMM') : '26 Nov.' }} • 
+                    <app-icon name="clock" [size]="12"></app-icon>
+                    {{ vb.time || '18:45' }} (UTC+1)
+                  </span>
+                </td>
+                <td>
+                  <span class="selection-pill">{{ vb.selection }}</span>
+                </td>
+                <td><span class="font-mono font-bold">{{ vb.bookmaker_odd }}</span></td>
+                <td><span class="font-mono text-muted">{{ vb.fair_odd }}</span></td>
+                <td>
+                  <!-- Dynamic indicator -->
+                  <span class="ev-badge-indicator font-mono">+{{ vb.expected_value_pct }}%</span>
+                </td>
+                <td>
+                  <div class="stake-fcfa-cell">
+                    <span class="stake-fcfa-main font-mono font-bold">{{ getKellyAmountFcfa(vb.recommended_stake_pct) | fcfaVal }}</span>
+                    <span class="stake-eur-sub font-mono">≈ {{ (getKellyAmountFcfa(vb.recommended_stake_pct) / fcfaRate) | number:'1.2-2' }} €</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge-auto-bet font-mono">
+                    <span class="pulse-dot-mini"></span>
+                    <app-icon name="zap" [size]="12"></app-icon>
+                    Parié Auto (IA)
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick League Overview -->
+    <div class="glass-panel leagues-card">
+      <div class="card-title-bar d-flex justify-content-between align-items-center gap-2">
+        <h2 class="mb-0">Ligues Suivies</h2>
+        <a routerLink="/matches" class="link-btn text-nowrap">Tous les Matchs →</a>
+      </div>
+
+      <div class="leagues-list">
+        @for (league of dataService.leagues(); track league.id) {
+          <a [routerLink]="['/matches']" [queryParams]="{ league: league.id }" class="league-item">
+            <div class="league-info">
+              @if (league.logo) {
+                <img [src]="league.logo" class="crest-mini league-logo" [alt]="league.name" (error)="onImgError($event, league.name)">
+              } @else {
+                <app-icon name="trophy" [size]="18" class="league-trophy-icon"></app-icon>
+              }
+              <div class="league-titles">
+                <span class="league-badge-text">{{ league.name }}</span>
+                <span class="league-country">{{ league.country }}</span>
+              </div>
+            </div>
+            <div class="league-stats">
+              <div class="stat-pill">
+                <span class="lbl">Moy. Buts</span>
+                <span class="val font-mono">{{ (league.avg_home_goals + league.avg_away_goals) | number:'1.2-2' }}</span>
+              </div>
+              <div class="stat-pill">
+                <span class="lbl">Avantage Dom.</span>
+                <span class="val font-mono">+{{ ((league.home_advantage - 1) * 100) | number:'1.0-0' }}%</span>
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</div>

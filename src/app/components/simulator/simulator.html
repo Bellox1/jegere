@@ -1,0 +1,304 @@
+<div class="simulator-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Simulateur What-If</h1>
+      <p class="page-sub">Configurez les deux équipes, ajustez les coefficients d'attaque et défense, et lancez 10 000 simulations Monte Carlo</p>
+    </div>
+  </div>
+
+  <!-- Same Team Alert Warning -->
+  @if (isSameTeam) {
+    <div class="glass-panel same-team-warning">
+      <app-icon name="alert" [size]="18"></app-icon>
+      <div class="warning-text">
+        <strong>Confrontation impossible :</strong> Un club ne peut pas disputer un match officiel contre lui-même. Veuillez sélectionner deux équipes distinctes ci-dessous pour lancer la simulation mathématique.
+      </div>
+    </div>
+  }
+
+  <!-- Setup Controls & Sliders -->
+  <div class="glass-panel setup-panel">
+    <div class="teams-selector-row">
+      <!-- Home Selection -->
+      <div class="team-select-box home">
+        <label>Équipe Domicile</label>
+
+        <!-- Selected Home Team Visual Card -->
+        @if (selectedHomeTeam; as ht) {
+          <div class="team-visual-badge home">
+            <img [src]="ht.logo" [alt]="ht.name" class="crest-simulator" (error)="onImgError($event, ht.name)">
+            <div class="team-info">
+              <span class="t-name font-bold">{{ ht.name }}</span>
+              <div class="t-meta">
+                <span class="tag-mono font-mono">Elo {{ ht.elo }}</span>
+                <span class="tag-mono font-mono">xG {{ ht.xg_avg }}</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <select [(ngModel)]="homeTeamId" (change)="onHomeTeamChange()">
+          @for (t of dataService.teams(); track t.id) {
+            <option [value]="t.id" [disabled]="t.id === awayTeamId">{{ t.name }} (Elo {{ t.elo }})</option>
+          }
+        </select>
+
+        <div class="sliders-group">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Force Attaque Dom :</span>
+              <strong class="font-mono">{{ customHomeAttack | number:'1.2-2' }}x</strong>
+            </div>
+            <input type="range" min="0.5" max="2.5" step="0.05" [(ngModel)]="customHomeAttack" (input)="runSimulation()">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Solidité Défense Dom :</span>
+              <strong class="font-mono">{{ customHomeDefense | number:'1.2-2' }}x</strong>
+            </div>
+            <input type="range" min="0.4" max="2.0" step="0.05" [(ngModel)]="customHomeDefense" (input)="runSimulation()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Center -->
+      <div class="scenario-settings">
+        <div class="vs-circle">VS</div>
+
+        <label class="check-venue">
+          <input type="checkbox" [(ngModel)]="neutralVenue" (change)="runSimulation()">
+          <span>Terrain Neutre</span>
+        </label>
+
+        <div class="iterations-selector">
+          <label>Tirages Monte Carlo :</label>
+          <select [(ngModel)]="iterations" (change)="runSimulation()">
+            <option [value]="1000">1 000 Matchs</option>
+            <option [value]="5000">5 000 Matchs</option>
+            <option [value]="10000">10 000 Matchs</option>
+          </select>
+        </div>
+
+        <button class="btn-primary btn-sim-action" [disabled]="isComputing() || isSameTeam" (click)="runSimulation()">
+          <app-icon name="target" [size]="15"></app-icon>
+          <span>{{ isComputing() ? 'Calcul...' : 'Lancer la Simulation' }}</span>
+        </button>
+      </div>
+
+      <!-- Away Selection -->
+      <div class="team-select-box away">
+        <label>Équipe Extérieur</label>
+
+        <!-- Selected Away Team Visual Card -->
+        @if (selectedAwayTeam; as at) {
+          <div class="team-visual-badge away">
+            <img [src]="at.logo" [alt]="at.name" class="crest-simulator" (error)="onImgError($event, at.name)">
+            <div class="team-info">
+              <span class="t-name font-bold">{{ at.name }}</span>
+              <div class="t-meta">
+                <span class="tag-mono font-mono">Elo {{ at.elo }}</span>
+                <span class="tag-mono font-mono">xG {{ at.xg_avg }}</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <select [(ngModel)]="awayTeamId" (change)="onAwayTeamChange()">
+          @for (t of dataService.teams(); track t.id) {
+            <option [value]="t.id" [disabled]="t.id === homeTeamId">{{ t.name }} (Elo {{ t.elo }})</option>
+          }
+        </select>
+
+        <div class="sliders-group">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Force Attaque Ext :</span>
+              <strong class="font-mono">{{ customAwayAttack | number:'1.2-2' }}x</strong>
+            </div>
+            <input type="range" min="0.5" max="2.5" step="0.05" [(ngModel)]="customAwayAttack" (input)="runSimulation()">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Solidité Défense Ext :</span>
+              <strong class="font-mono">{{ customAwayDefense | number:'1.2-2' }}x</strong>
+            </div>
+            <input type="range" min="0.4" max="2.0" step="0.05" [(ngModel)]="customAwayDefense" (input)="runSimulation()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  @if (predictionResult(); as pred) {
+    <div class="results-grid">
+      <!-- 1X2 Probabilities & xG -->
+      <div class="glass-panel res-card">
+        <h3>Résultat Probabiliste (Dixon-Coles)</h3>
+
+        <div class="xg-display">
+          <div class="xg-box">
+            <span class="xg-num font-mono">{{ pred.expected_goals.home_xg }}</span>
+            <span class="xg-lbl">xG Domicile</span>
+          </div>
+          <span class="xg-sep">-</span>
+          <div class="xg-box">
+            <span class="xg-num font-mono">{{ pred.expected_goals.away_xg }}</span>
+            <span class="xg-lbl">xG Extérieur</span>
+          </div>
+        </div>
+
+        <!-- 1X2 Bar (Dynamic Indicator) -->
+        <div class="prob-1x2-bar">
+          <div class="labels font-mono">
+            <span class="lbl-home">
+              <img [src]="selectedHomeTeam?.logo" class="crest-xxs" [alt]="selectedHomeTeam?.name" (error)="onImgError($event, selectedHomeTeam?.name)">
+              1: {{ pred.probabilities.home_win }}%
+            </span>
+            <span class="lbl-draw">N: {{ pred.probabilities.draw }}%</span>
+            <span class="lbl-away">
+              <img [src]="selectedAwayTeam?.logo" class="crest-xxs" [alt]="selectedAwayTeam?.name" (error)="onImgError($event, selectedAwayTeam?.name)">
+              2: {{ pred.probabilities.away_win }}%
+            </span>
+          </div>
+          <div class="bar">
+            <div class="fill home" [style.width.%]="pred.probabilities.home_win"></div>
+            <div class="fill draw" [style.width.%]="pred.probabilities.draw"></div>
+            <div class="fill away" [style.width.%]="pred.probabilities.away_win"></div>
+          </div>
+        </div>
+
+        <!-- Fair Odds Matrix -->
+        <div class="fair-odds-box">
+          <div class="fo-item">
+            <span class="fo-lbl">Cote Juste 1</span>
+            <span class="fo-val font-mono">{{ pred.fair_odds.home }}</span>
+          </div>
+          <div class="fo-item">
+            <span class="fo-lbl">Cote Juste X</span>
+            <span class="fo-val font-mono">{{ pred.fair_odds.draw }}</span>
+          </div>
+          <div class="fo-item">
+            <span class="fo-lbl">Cote Juste 2</span>
+            <span class="fo-val font-mono">{{ pred.fair_odds.away }}</span>
+          </div>
+        </div>
+
+        <div class="sub-probs">
+          <div class="sp-item"><span>+2.5 Buts :</span> <strong class="font-mono">{{ pred.probabilities.over_25 }}%</strong></div>
+          <div class="sp-item"><span>-2.5 Buts :</span> <strong class="font-mono">{{ pred.probabilities.under_25 }}%</strong></div>
+          <div class="sp-item"><span>BTTS :</span> <strong class="font-mono">{{ pred.probabilities.btts_yes }}%</strong></div>
+          <div class="sp-item"><span>Clean Sheet Dom :</span> <strong class="font-mono">{{ pred.probabilities.clean_sheet_home }}%</strong></div>
+        </div>
+      </div>
+
+      <!-- Heatmap (Dynamic Indicator Cells) -->
+      <div class="glass-panel res-card">
+        <h3>Grille des Probabilités de Score</h3>
+
+        <div class="table-responsive-wrapper">
+          <table class="sim-heatmap">
+            <thead>
+              <tr>
+                <th>Dom \ Ext</th>
+                <th>0</th>
+                <th>1</th>
+                <th>2</th>
+                <th>3</th>
+                <th>4+</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of pred.heatmap_matrix; track $index; let hG = $index) {
+                <tr>
+                  <td class="r-head">{{ hG }}</td>
+                  @for (cell of row; track $index; let aG = $index) {
+                    <td class="sim-cell"
+                        [style.backgroundColor]="getHeatmapColor(cell)"
+                        [class.text-black-force]="isHighProb(cell)">
+                      <span class="sc">{{ hG }}-{{ aG }}</span>
+                      <span class="pr font-mono">{{ cell }}%</span>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="top-scores-chips">
+          <span>Top Scores :</span>
+          @for (s of pred.top_scores.slice(0, 3); track s.score) {
+            <span class="s-chip"><strong>{{ s.score }}</strong> ({{ s.probability }}%)</span>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Monte Carlo Results -->
+  @if (mcResult(); as mc) {
+    <div class="glass-panel mc-container">
+      <h3>Simulation de Monte Carlo ({{ mc.iterations | number }} Tirages)</h3>
+
+      <div class="mc-stats-row">
+        <div class="mc-stat-pill">
+          <span class="lbl">Taux Victoire Dom</span>
+          <span class="val font-mono val-green-text">{{ mc.probabilities.home_win }}%</span>
+        </div>
+        <div class="mc-stat-pill">
+          <span class="lbl">Taux Matchs Nuls</span>
+          <span class="val font-mono">{{ mc.probabilities.draw }}%</span>
+        </div>
+        <div class="mc-stat-pill">
+          <span class="lbl">Taux Victoire Ext</span>
+          <span class="val font-mono val-red-text">{{ mc.probabilities.away_win }}%</span>
+        </div>
+        <div class="mc-stat-pill">
+          <span class="lbl">Moyenne Buts Match</span>
+          <span class="val font-mono">{{ mc.stats.avg_total_goals }}</span>
+        </div>
+      </div>
+
+      <!-- Goal distribution breakdown -->
+      <div class="goal-dist-grid">
+        <div class="team-dist">
+          <div class="dist-header-with-crest">
+            <img [src]="selectedHomeTeam?.logo" class="crest-xs" [alt]="selectedHomeTeam?.name" (error)="onImgError($event, selectedHomeTeam?.name)">
+            <h4>Buts {{ selectedHomeTeam?.name || 'Domicile' }} (%)</h4>
+          </div>
+          <div class="bars-dist">
+            @for (val of mc.distribution.home_goals; track $index) {
+              <div class="dist-col">
+                <div class="dist-bar" [style.height.px]="val * 2.2">
+                  <span class="bar-num font-mono">{{ val }}%</span>
+                </div>
+                <span class="dist-label">{{ $index }} Buts</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="team-dist">
+          <div class="dist-header-with-crest">
+            <img [src]="selectedAwayTeam?.logo" class="crest-xs" [alt]="selectedAwayTeam?.name" (error)="onImgError($event, selectedAwayTeam?.name)">
+            <h4>Buts {{ selectedAwayTeam?.name || 'Extérieur' }} (%)</h4>
+          </div>
+          <div class="bars-dist">
+            @for (val of mc.distribution.away_goals; track $index) {
+              <div class="dist-col">
+                <div class="dist-bar away" [style.height.px]="val * 2.2">
+                  <span class="bar-num font-mono">{{ val }}%</span>
+                </div>
+                <span class="dist-label">{{ $index }} Buts</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

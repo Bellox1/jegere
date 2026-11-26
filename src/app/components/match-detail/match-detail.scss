@@ -1,0 +1,564 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 1040px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0a0a0a;
+  border: 1px solid #27272a;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #27272a;
+  position: sticky;
+  top: 0;
+  background: #0a0a0a;
+  z-index: 10;
+
+  .m-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+  }
+
+  .btn-close {
+    background: #18181b;
+    border: 1px solid #27272a;
+    color: #ffffff;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: #27272a;
+    }
+  }
+}
+
+.modal-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Faceoff (Managed via Bootstrap row g-2 g-md-3) */
+.teams-faceoff {
+  background: #000000;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid #27272a;
+}
+
+.team-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+
+  .crest-large {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+  }
+
+  .team-heading {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .team-metrics-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.35rem;
+
+    .m-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #71717a;
+      padding: 0.2rem 0;
+      border-bottom: 1px solid #18181b;
+
+      strong {
+        color: #ffffff;
+      }
+    }
+  }
+}
+
+.center-confrontation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.xg-duel {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  .xg-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .xg-val {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .xg-title {
+      font-size: 0.68rem;
+      color: #71717a;
+      text-transform: uppercase;
+    }
+  }
+
+  .vs-text {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #52525b;
+  }
+}
+
+.total-xg-badge {
+  background: #121212;
+  border: 1px solid #27272a;
+  color: #d4d4d8;
+  padding: 0.25rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+
+  strong {
+    color: #ffffff;
+  }
+}
+
+/* Dynamic Probabilities Gauge */
+.prob-1x2-gauge {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  .gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    .lbl-home { color: #10b981; }
+    .lbl-draw { color: #a1a1aa; }
+    .lbl-away { color: #f87171; }
+  }
+
+  .gauge-bar {
+    height: 7px;
+    border-radius: 9999px;
+    background: #27272a;
+    display: flex;
+    overflow: hidden;
+
+    .gauge-fill {
+      height: 100%;
+      &.home { background: #10b981; }
+      &.draw { background: #71717a; }
+      &.away { background: #ef4444; }
+    }
+  }
+}
+
+/* Analytics Split */
+.analytics-split {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.25rem;
+}
+
+.analytics-card {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: #000000;
+  border: 1px solid #27272a;
+
+  .card-header {
+    h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .card-subtitle {
+      font-size: 0.7rem;
+      color: #71717a;
+    }
+  }
+}
+
+/* Heatmap */
+.heatmap-wrapper {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  align-items: center;
+
+  .heatmap-axis-y {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.7rem;
+    color: #71717a;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .heatmap-grid-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    width: 100%;
+
+    .heatmap-axis-x {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #71717a;
+      font-weight: 600;
+    }
+  }
+}
+
+.heatmap-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+
+  th {
+    font-size: 0.68rem;
+    color: #71717a;
+    padding: 0.25rem;
+    text-align: center;
+  }
+
+  .row-header {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #71717a;
+    text-align: center;
+  }
+
+  /* Dynamic Intensity cell */
+  .heatmap-cell {
+    border-radius: 4px;
+    padding: 0.4rem 0.15rem;
+    text-align: center;
+    border: 1px solid #27272a;
+
+    .cell-score {
+      display: block;
+      font-size: 0.68rem;
+      color: #a1a1aa;
+    }
+
+    .cell-prob {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    &.text-black-force {
+      .cell-score { color: #18181b; }
+      .cell-prob { color: #000000; font-weight: 900; }
+    }
+  }
+}
+
+.top-scores-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #27272a;
+
+  .top-lbl {
+    font-size: 0.72rem;
+    color: #71717a;
+  }
+
+  .score-badge {
+    background: #121212;
+    border: 1px solid #27272a;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    display: flex;
+    gap: 0.35rem;
+
+    strong { color: #ffffff; }
+    span { color: #a1a1aa; }
+  }
+}
+
+/* Markets List */
+.markets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.market-row {
+  background: #09090b;
+  border: 1px solid #27272a;
+  padding: 0.65rem;
+  border-radius: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  .m-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #a1a1aa;
+  }
+
+  .m-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+
+    &.three-cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .m-opt {
+      background: #121212;
+      border: 1px solid #27272a;
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.72rem;
+
+      strong { color: #ffffff; }
+      .opt-odd { font-size: 0.65rem; color: #71717a; }
+    }
+  }
+}
+
+/* Value Bet Highlight */
+.value-bet-highlight {
+  background: #09090b;
+  border: 1px solid #3f3f46;
+  border-radius: 0.5rem;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  .vb-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+
+    .vb-badge { color: #ffffff; font-weight: 700; }
+    .vb-conf { color: #71717a; }
+  }
+
+  .vb-content-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    .vb-selection {
+      font-size: 0.95rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .vb-sub {
+      font-size: 0.7rem;
+      color: #a1a1aa;
+    }
+
+    .ai-covered-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.75rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #34d399;
+    }
+  }
+}
+
+/* Monte Carlo Section */
+.mc-section {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: #000000;
+  border: 1px solid #27272a;
+
+  .mc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+  }
+
+  .mc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.5rem;
+
+    .mc-kpi {
+      background: #121212;
+      border: 1px solid #27272a;
+      border-radius: 0.4rem;
+      padding: 0.65rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+
+      .kpi-lbl {
+        font-size: 0.68rem;
+        color: #71717a;
+      }
+      .kpi-val {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+    }
+  }
+}
+
+/* Dynamic text colors */
+.val-green-text { color: #10b981; }
+.val-red-text { color: #ef4444; }
+
+/* Responsive */
+@media (max-width: 860px) {
+  .modal-container {
+    max-height: 94vh;
+  }
+  .analytics-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-backdrop {
+    padding: 0.5rem;
+  }
+  .modal-header {
+    padding: 0.75rem 0.85rem;
+
+    .m-title-group {
+      h2 {
+        font-size: 0.95rem;
+      }
+    }
+  }
+  .modal-body {
+    padding: 0.75rem;
+    gap: 0.85rem;
+  }
+  .teams-faceoff {
+    padding: 0.75rem 0.5rem;
+
+    .team-side {
+      .crest-large {
+        width: 44px;
+        height: 44px;
+      }
+      .team-heading {
+        font-size: 0.9rem;
+      }
+      .team-metrics-list {
+        gap: 0.15rem;
+        margin-top: 0.2rem;
+        .m-item {
+          font-size: 0.64rem;
+        }
+      }
+    }
+
+    .center-confrontation {
+      .xg-duel {
+        gap: 0.75rem;
+        .xg-box {
+          .xg-val {
+            font-size: 1.3rem;
+          }
+          .xg-title {
+            font-size: 0.65rem;
+          }
+        }
+        .vs-text {
+          font-size: 0.8rem;
+        }
+      }
+      .total-xg-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+      }
+      .prob-1x2-gauge {
+        .gauge-labels {
+          font-size: 0.7rem;
+        }
+      }
+    }
+  }
+}

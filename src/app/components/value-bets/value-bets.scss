@@ -1,0 +1,367 @@
+.vb-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.page-header {
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .page-sub {
+    font-size: 0.825rem;
+    color: #71717a;
+  }
+}
+
+.formula-banner {
+  padding: 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  background: #0f0f11;
+  border: 1px solid #27272a;
+
+  .formula-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .col-head {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #ffffff;
+    }
+
+    .f-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #a1a1aa;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .fcfa-highlight-box {
+      background: #000000;
+      border: 1px solid #3f3f46;
+      border-radius: 4px;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+
+      .rate-bold {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #ffffff;
+      }
+      .rate-sub {
+        font-size: 0.7rem;
+        color: #a1a1aa;
+      }
+    }
+
+    code {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.825rem;
+      color: #ffffff;
+      background: #000000;
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      border: 1px solid #27272a;
+    }
+
+    .f-desc {
+      font-size: 0.72rem;
+      color: #71717a;
+    }
+  }
+}
+
+.vb-controls {
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  background: #0f0f11;
+  border: 1px solid #27272a;
+
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    label {
+      font-size: 0.78rem;
+      color: #a1a1aa;
+      font-weight: 500;
+    }
+
+    input[type='range'] {
+      width: 200px;
+      accent-color: #ffffff;
+    }
+
+    select {
+      font-size: 0.825rem;
+      padding: 0.4rem 0.75rem;
+    }
+  }
+
+  .count-badge {
+    background: #18181b;
+    border: 1px solid #27272a;
+    color: #ffffff;
+    padding: 0.4rem 0.8rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+}
+
+/* Value Bets Grid */
+.vb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1rem;
+}
+
+.vb-card {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: #0f0f11;
+  border: 1px solid #27272a;
+
+  &:hover {
+    border-color: #3f3f46;
+  }
+}
+
+.vbc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  .vbc-league {
+    font-size: 0.72rem;
+    color: #71717a;
+    font-weight: 500;
+  }
+
+  .vbc-teams-duel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+
+    .duel-team {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+
+      .crest-small {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+      }
+
+      .team-txt {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+    }
+
+    .duel-vs {
+      font-size: 0.72rem;
+      color: #71717a;
+      text-transform: uppercase;
+    }
+  }
+
+  .vbc-match {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  /* Dynamic Indicator Badge */
+  .vbc-badge-indicator {
+    background: #10b981;
+    color: #000000;
+    font-weight: 800;
+    padding: 0.3rem 0.65rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+}
+
+.vbc-selection-box {
+  background: #000000;
+  border: 1px solid #27272a;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.4rem;
+
+  .lbl {
+    font-size: 0.68rem;
+    color: #71717a;
+    display: block;
+  }
+
+  .val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 0.1rem;
+  }
+}
+
+.vbc-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+
+  .st-cell {
+    background: #000000;
+    border: 1px solid #27272a;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.4rem;
+    display: flex;
+    flex-direction: column;
+
+    .lbl {
+      font-size: 0.65rem;
+      color: #71717a;
+    }
+
+    .val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sub {
+      font-size: 0.65rem;
+      color: #71717a;
+      margin-top: 0.1rem;
+    }
+  }
+}
+
+/* FCFA Conversion Block */
+.fcfa-conversion-card {
+  background: #000000;
+  border: 1px solid #27272a;
+  border-radius: 0.4rem;
+  padding: 0.65rem 0.85rem;
+
+  .fcfa-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .fcfa-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+
+    &.text-right {
+      align-items: flex-end;
+    }
+
+    .fcfa-lbl {
+      font-size: 0.68rem;
+      color: #71717a;
+    }
+
+    .fcfa-eur {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .fcfa-converted {
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+  }
+}
+
+.vbc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.5rem;
+  border-top: 1px solid #27272a;
+  gap: 0.75rem;
+
+  .conf-indicator {
+    font-size: 0.75rem;
+    color: #a1a1aa;
+  }
+
+  .ai-covered-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.65rem;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #34d399;
+
+    .indicator-dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+      animation: pulseIndicator 1.8s infinite ease-in-out;
+    }
+  }
+}
+
+.vbc-league-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+
+  .vbc-datetime {
+    font-size: 0.75rem;
+    color: #a1a1aa;
+    background: #18181b;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    border: 1px solid #27272a;
+  }
+}
+
+.val-green-text { color: #10b981; }
+.val-amber-text { color: #f59e0b; }
+
+@media (max-width: 768px) {
+  .vb-page {
+    padding: 0.75rem;
+  }
+  .formula-banner {
+    grid-template-columns: 1fr;
+  }
+  .vb-grid {
+    grid-template-columns: 1fr;
+  }
+}

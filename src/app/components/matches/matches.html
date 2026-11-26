@@ -1,0 +1,175 @@
+<div class="matches-page">
+  <!-- Controls Bar -->
+  <div class="controls-panel glass-panel">
+    <!-- Multi-Day Period Filter (Planification à l'avance) -->
+    <div class="period-pills-bar">
+      <button class="period-pill" [class.active]="selectedPeriod() === 'ALL'" (click)="selectedPeriod.set('ALL')">
+        <app-icon name="calendar" [size]="13"></app-icon>
+        <span>Tous les Matchs</span>
+        <span class="period-badge font-mono">{{ getPeriodCount('ALL') }}</span>
+      </button>
+
+      <button class="period-pill today" [class.active]="selectedPeriod() === 'TODAY'" (click)="selectedPeriod.set('TODAY')">
+        <span class="live-pulse-dot"></span>
+        <span>Aujourd'hui</span>
+        <span class="period-badge font-mono">{{ getPeriodCount('TODAY') }}</span>
+      </button>
+
+      <button class="period-pill tomorrow" [class.active]="selectedPeriod() === 'TOMORROW'" (click)="selectedPeriod.set('TOMORROW')">
+        <app-icon name="clock" [size]="13"></app-icon>
+        <span>Demain (J+1)</span>
+        <span class="period-badge font-mono">{{ getPeriodCount('TOMORROW') }}</span>
+      </button>
+
+      <button class="period-pill weekend" [class.active]="selectedPeriod() === 'WEEKEND'" (click)="selectedPeriod.set('WEEKEND')">
+        <app-icon name="zap" [size]="13"></app-icon>
+        <span>Prochains Jours & Week-end</span>
+        <span class="period-badge font-mono">{{ getPeriodCount('WEEKEND') }}</span>
+      </button>
+    </div>
+
+    <!-- League Pills (Horizontally scrollable on mobile) -->
+    <div class="league-pills">
+      <button class="pill-btn" [class.active]="selectedLeague() === 'ALL'" (click)="filterByLeague('ALL')">
+        Toutes les Ligues
+      </button>
+      @for (league of dataService.leagues(); track league.id) {
+        <button class="pill-btn" [class.active]="selectedLeague() === league.id" (click)="filterByLeague(league.id)">
+          {{ league.name }}
+        </button>
+      }
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="filter-actions">
+      <button class="btn-secondary sync-live-btn" [disabled]="isSyncing()" (click)="syncLiveMatches()" title="Télécharger les derniers matchs et statistiques en direct depuis l'API">
+        <app-icon name="refresh" [size]="14"></app-icon>
+        <span>{{ isSyncing() ? 'Synchronisation...' : 'Actualiser API Direct (' + filteredFixtures.length + ' matchs)' }}</span>
+      </button>
+
+      <label class="toggle-switch">
+        <input type="checkbox" [checked]="onlyValueBets()" (change)="onlyValueBets.set(!onlyValueBets())">
+        <span class="slider"></span>
+        <span class="toggle-text">Seulement les Cotes en Erreur (+EV)</span>
+      </label>
+
+      <div class="search-box">
+        <span class="search-icon-wrapper">
+          <app-icon name="search" [size]="14"></app-icon>
+        </span>
+        <input type="text" placeholder="Rechercher une équipe..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixtures Grid -->
+  <div class="fixtures-grid">
+    @for (match of filteredFixtures; track match.id) {
+      <div class="fixture-card glass-panel glass-panel-hover" (click)="onCardClick(match)">
+        <!-- Top League & Date Header -->
+        <div class="f-header">
+          <div class="f-header-left">
+            <span class="f-league">
+              @if (match.league_info?.logo) {
+                <img [src]="match.league_info?.logo" class="crest-mini league-logo-mini" [alt]="match.league_info?.name" (error)="onImgError($event, match.league_info?.name)">
+              }
+              <span>{{ match.league_info?.name }}</span>
+            </span>
+            <span class="f-day-tag font-mono" [class.is-today]="isToday(match.date)" [class.is-tomorrow]="isTomorrow(match.date)">
+              {{ getDayBadge(match.date).label }}
+            </span>
+          </div>
+          <span class="f-date font-mono">
+            <app-icon name="calendar" [size]="12"></app-icon>
+            {{ match.date | date:'dd MMM yyyy' }} • 
+            <app-icon name="clock" [size]="12"></app-icon>
+            {{ match.time || (match.date | date:'HH:mm') }} (UTC+1)
+          </span>
+        </div>
+
+        <!-- Teams Matchup -->
+        <div class="f-teams-row">
+          <div class="f-team home">
+            <img [src]="match.home_team?.logo" class="crest-small" [alt]="match.home_team?.name" (error)="onImgError($event, match.home_team?.name)">
+            <span class="t-name">{{ match.home_team?.name }}</span>
+            <!-- Dynamic form dots -->
+            <div class="form-indicators">
+              @for (form of match.home_team?.form; track $index) {
+                <span class="f-mini-dot" [class.win]="form === 'W'" [class.draw]="form === 'D'" [class.loss]="form === 'L'">{{ form }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="f-score-projection">
+            <span class="vs-tag">VS</span>
+            <div class="xg-badge-mini">
+              {{ match.prediction?.expected_goals?.home_xg }} - {{ match.prediction?.expected_goals?.away_xg }} xG
+            </div>
+          </div>
+
+          <div class="f-team away">
+            <img [src]="match.away_team?.logo" class="crest-small" [alt]="match.away_team?.name" (error)="onImgError($event, match.away_team?.name)">
+            <span class="t-name">{{ match.away_team?.name }}</span>
+            <!-- Dynamic form dots -->
+            <div class="form-indicators">
+              @for (form of match.away_team?.form; track $index) {
+                <span class="f-mini-dot" [class.win]="form === 'W'" [class.draw]="form === 'D'" [class.loss]="form === 'L'">{{ form }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- 1X2 Probabilities Bar (Dynamic Indicators) -->
+        <div class="f-prob-bar">
+          <div class="f-prob-labels font-mono">
+            <span class="home-p">1: {{ match.prediction?.probabilities?.home_win }}%</span>
+            <span class="draw-p">N: {{ match.prediction?.probabilities?.draw }}%</span>
+            <span class="away-p">2: {{ match.prediction?.probabilities?.away_win }}%</span>
+          </div>
+          <div class="prob-progress">
+            <div class="p-fill home" [style.width.%]="match.prediction?.probabilities?.home_win"></div>
+            <div class="p-fill draw" [style.width.%]="match.prediction?.probabilities?.draw"></div>
+            <div class="p-fill away" [style.width.%]="match.prediction?.probabilities?.away_win"></div>
+          </div>
+        </div>
+
+        <!-- Odds vs Fair Odds -->
+        <div class="f-odds-grid">
+          <div class="f-odd-box">
+            <span class="lbl">1</span>
+            <span class="val font-mono">{{ match.odds.home }}</span>
+            <span class="fair font-mono">Juste: {{ match.prediction?.fair_odds?.home }}</span>
+          </div>
+          <div class="f-odd-box">
+            <span class="lbl">X</span>
+            <span class="val font-mono">{{ match.odds.draw }}</span>
+            <span class="fair font-mono">Juste: {{ match.prediction?.fair_odds?.draw }}</span>
+          </div>
+          <div class="f-odd-box">
+            <span class="lbl">2</span>
+            <span class="val font-mono">{{ match.odds.away }}</span>
+            <span class="fair font-mono">Juste: {{ match.prediction?.fair_odds?.away }}</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Value Bet Alert with FCFA Conversion -->
+        @if (match.value_bets && match.value_bets.length > 0) {
+          <div class="f-value-banner">
+            <div class="vb-info-col">
+              <span class="vb-text">Cote en erreur : <strong>{{ match.value_bets[0].selection }} @ {{ match.value_bets[0].bookmaker_odd }}</strong></span>
+              <!-- FCFA conversion based on 5000 FCFA bankroll -->
+              <span class="vb-fcfa font-mono">Mise rec. : 150 FCFA | Gain net pot. : +{{ (150 * match.value_bets[0].bookmaker_odd - 150) | number:'1.0-0' }} FCFA (≈ {{ ((150 * match.value_bets[0].bookmaker_odd - 150) / 655.957) | number:'1.2-2' }} €)</span>
+            </div>
+            <!-- Dynamic Indicator -->
+            <span class="vb-gain-indicator font-mono">+{{ match.value_bets[0].expected_value_pct }}% EV</span>
+          </div>
+        }
+
+        <!-- Bottom Link -->
+        <div class="f-footer">
+          <span class="view-detail-link">Analyse Complète & Heatmap →</span>
+        </div>
+      </div>
+    }
+  </div>
+</div>

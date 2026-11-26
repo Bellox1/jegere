@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="uelGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7700"/>
+      <stop offset="70%" stop-color="#d34e00"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </radialGradient>
+    <linearGradient id="uelTrophy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#e0e0e0"/>
+      <stop offset="100%" stop-color="#999999"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0d0d11" stroke="#ff7700" stroke-width="2.5"/>
+  <circle cx="60" cy="60" r="44" fill="url(#uelGrad)" opacity="0.3"/>
+  <!-- Dynamic Orange Energy Waves -->
+  <path d="M22 88 C38 48, 82 48, 98 88" stroke="#ff7700" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M30 96 C42 66, 78 66, 90 96" stroke="#ffa726" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- Silver Europa Cup Silhouette -->
+  <path d="M46 36 L74 36 L70 66 C68 76, 52 76, 50 66 Z" fill="url(#uelTrophy)"/>
+  <path d="M42 40 C38 48, 42 56, 48 58" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M78 40 C82 48, 78 56, 72 58" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <rect x="54" y="68" width="12" height="12" fill="url(#uelTrophy)"/>
+  <rect x="44" y="80" width="32" height="6" rx="3" fill="url(#uelTrophy)"/>
+  <!-- Top Sparkle -->
+  <circle cx="60" cy="24" r="3.5" fill="#ffb74d"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#11131a" stroke="#ffd100" stroke-width="2.5"/>
+  <!-- Romanian Shield Tricolor Vertical Bands -->
+  <path d="M28 26 L92 26 L92 64 C92 88, 60 102, 60 102 C60 102, 28 88, 28 64 Z" fill="#ffd100" stroke="#ffffff" stroke-width="3"/>
+  <!-- Blue Left Band -->
+  <path d="M30 28 L50 28 L50 82 C42 76, 36 68, 30 60 Z" fill="#002b7f"/>
+  <!-- Red Right Band -->
+  <path d="M70 28 L90 28 L90 60 C84 68, 78 76, 70 82 Z" fill="#ce1126"/>
+  <!-- Golden Eagle & Football Center -->
+  <circle cx="60" cy="58" r="13" fill="#11131a" stroke="#ffffff" stroke-width="2"/>
+  <polygon points="60,49 63,56 70,56 65,60 67,67 60,63 53,67 55,60 50,56 57,56" fill="#ffd100"/>
+</svg>
